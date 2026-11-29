@@ -78,3 +78,8 @@ button,select,input{background:#2b2443;border-color:#725978}button:hover{backgro
 #continue-route{flex:1;background:#1d3b55;border-color:#9af4da;color:#9af4da}
 #revive{flex:1;background:#ff6b79;color:#101e34;border-color:#ff6b79;font-weight:900}
 .quote{font-style:italic;color:#9af4da;margin:6px 0}
+#result .rank{margin:.3rem 0;color:#ffce62;font-weight:800}
+#result .rank.new{animation:rankPop .6s ease-out}
+@keyframes rankPop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+#result .player-name{display:flex;flex-direction:column;gap:.25rem;margin:.6rem 0 0;font-size:.85rem;color:#c9c2e8}
+#result .player-name input{padding:.5rem .6rem;border-radius:10px;border:1px solid #514a7a;background:#1d1838;color:#fff;font:inherit}

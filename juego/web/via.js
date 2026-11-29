@@ -565,6 +565,14 @@ function finish(win){
     save('ruta.progreso',{inicio:g.ruta.inicio,nivel:g.ruta.nivel+1,tier:g.tier,pilot:g.pilot,ride:g.ride});
   }
   $('result-quote').textContent='«'+dichoDe(g.pilot,win)+'» — '+RUNNERS[g.pilot].name;
+  $('result-rank').hidden=!win;
+  if(win){
+    const premio=sumarCopa(g.parada?g.parada.etapa:0);
+    $('result-rank').textContent=(premio.nuevo?'¡Nuevo título! ':'')+premio.titulo+' · '+premio.copas+(premio.copas===1?' copa':' copas')
+      +(premio.faltan?' · Te faltan '+premio.faltan.copas+' para '+premio.faltan.nombre:'');
+    $('result-rank').classList.toggle('new',premio.nuevo);
+  }
+  $('player-name-row').hidden=!win;$('player-name').value=nombreJugador();
   $('revive').hidden=win||g.daily||g.target>0||!Anuncios.disponible||g.revivals>=Anuncios.revivirPorCarrera;
   $('result-title').textContent=win?'Vía libre':'Corte de ruta';
   $('result-info').textContent=win?medal+' · '+g.count+' fichas · '+seconds(time)
@@ -703,7 +711,8 @@ $('audio').onclick=()=>{
 $('voice-preview').onclick=()=>playVoice(runner,3);
 $('share').onclick=async()=>{
   const value=$('share-code').value;
-  const message='¿Podés batir mi tiempo en Gran Carrera? '+value;
+  const titulo=tituloActual();
+  const message=(titulo?'Soy '+titulo+' en Gran Carrera. ':'')+'¿Podés batir mi tiempo en Gran Carrera? '+value;
   try{
     if(navigator.share)await navigator.share({title:'Gran Carrera · Distrito Caos',text:message});
     else{await navigator.clipboard.writeText(value);$('share-status').textContent='Desafío copiado.';}
@@ -712,7 +721,9 @@ $('share').onclick=async()=>{
     $('share-status').textContent='Copiá el desafío seleccionado.';
   }
 };
+$('player-name').onchange=()=>guardarNombreJugador($('player-name').value);
 $('card').onclick=()=>{
+  guardarNombreJugador($('player-name').value);
   const card=document.createElement('canvas');card.width=1080;card.height=1080;
   const pen=card.getContext('2d'), stage=(game.rail?DISTRICTS:LEVELS)[game.stage];
   const capture=game.rail?$('depth'):canvas;
@@ -725,6 +736,11 @@ $('card').onclick=()=>{
   pen.drawImage(readyArt('pilot'+game.pilot)||faceFrame(game.pilot,2),843,445,177,177);
   pen.font='700 37px system-ui';pen.fillText(stage.name+' · '+game.diff.name,60,715,940);
   pen.fillText($('result-info').textContent,60,782,940);
+  const titulo=tituloActual(), jugador=nombreJugador();
+  if(titulo||jugador){
+    pen.fillStyle='#ffce62';pen.font='800 36px system-ui';
+    pen.fillText([jugador,titulo].filter(Boolean).join(' · '),60,840,940);
+  }
   pen.fillStyle='#9af4da';pen.font='750 32px system-ui';pen.fillText('¿Podés batir mi tiempo?',60,892);
   pen.font='600 18px monospace';pen.fillText($('share-code').value,60,950,940);
   card.toBlob(blob=>{
