@@ -20,7 +20,7 @@ const JOKES=[
   ['EN VIVO','Cerraron la calle para grabar un video sobre movilidad.'],
   ['COPA DEL REBUSQUE','La feria cobra inscripción. El puesto de reclamos cobra entrada.']
 ];
-const SIGNATURE_RIDE=4;
+const SIGNATURE_RIDE=7;
 let inspecting=null;
 let width=850, scale=1, dpr=1, runner=0, vehicle=railScene?SIGNATURE_RIDE:0, game=null, mode='home', now=0, last=0, accumulator=0;
 let muted=true, sound=null, installPrompt=null, challenge=null;
@@ -507,6 +507,10 @@ function selectionUI(forceCrew=false){
   $('pilot-detail').textContent=pilot.name+(pilot.intro?' · '+pilot.intro:'');
   const car=vehicleHandling(vehicle,runner);
   $('vehicle-detail').textContent=(vehicle===SIGNATURE_RIDE?car.name:car.role)+' · '+car.detail;
+  if(railScene)for(const [index,pick] of [...$('garage').children].entries()){
+    const img=pick.querySelector('img');
+    if(index<GARAGE.length&&img)img.src=picture('ride'+index+'-'+runner).src;
+  }
   const signature=$('personal-ride');
   if(signature){
     signature.querySelector('img').src=picture('signature'+runner).src;
@@ -529,7 +533,7 @@ function paintRoster(){
     $('crews').append(btn);
   }
   options('roster',RUNNERS,i=>pilotsArt[i],i=>{runner=i;stopVoice();});
-  options('garage',GARAGE,i=>picture('vehicle'+i),i=>{vehicle=i;});
+  options('garage',GARAGE,i=>picture(railScene?'ride'+i+'-'+runner:'vehicle'+(GARAGE[i].base2d??i)),i=>{vehicle=i;});
   if(railScene){
     const btn=document.createElement('button'), icon=document.createElement('img');
     btn.id='personal-ride';btn.type='button';icon.alt='';

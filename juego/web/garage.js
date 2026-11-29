@@ -4,7 +4,10 @@ const GARAGE = [
   {name:'Fórmula Chispa', role:'Velocidad', ability:'Turbo', detail:'Más aceleración. El turbo es potente y dura poco.', speed:27, jump:570, cooldown:1.45, burst:.30, push:175, accent:'#ffc274'},
   {name:'Moto Volantín', role:'Saltos', ability:'Salto aéreo', detail:'Salta más alto. Usá el impulso en el aire para ganar altura.', speed:0, jump:619, cooldown:1.24, burst:.20, push:108, lift:305, accent:'#7bf6d8'},
   {name:'Camión Rompetramas', role:'Blindaje', ability:'Embestida', detail:'Una vida extra. La embestida dura más y atraviesa barricadas.', speed:-17, jump:574, armor:1, cooldown:1.9, burst:.44, push:130, accent:'#ff879e'},
-  {name:'Planeador Cometa', role:'Flotación', ability:'Planeo', detail:'Cae más despacio. El impulso sostiene el planeo sobre los huecos.', speed:-8, jump:567, gravity:.82, cooldown:1.7, burst:.44, push:110, accent:'#caa8ff'}
+  {name:'Planeador Cometa', role:'Flotación', ability:'Planeo', detail:'Cae más despacio. El impulso sostiene el planeo sobre los huecos.', speed:-8, jump:567, gravity:.82, cooldown:1.7, burst:.44, push:110, accent:'#caa8ff'},
+  {name:'Patineta Cohete', role:'Reflejos', ability:'Chispazo', detail:'La más rápida en recta. El impulso es corto y se recarga enseguida.', speed:14, jump:585, cooldown:1.05, burst:.22, push:140, accent:'#ffd36b', base2d:0},
+  {name:'Cohete de Feria', role:'Turbo largo', ability:'Despegue', detail:'Flota sobre la pista. El impulso dura el doble, pero tarda en volver.', speed:4, jump:560, gravity:.9, cooldown:2.15, burst:.56, push:120, accent:'#ff8bd1', base2d:3},
+  {name:'Toro Mecánico', role:'Corcoveo', ability:'Corcovo', detail:'Salta como toro de feria y aguanta un golpe más. Arranca más lento.', speed:-12, jump:640, armor:1, cooldown:1.6, burst:.32, push:150, lift:220, accent:'#ff9b5c', base2d:2}
 ];
 const CLASSIC_HANDLING = {name:'Clásico',ability:'Impulso',speed:0,jump:570,cooldown:1.6,burst:.28,push:150,accent:'#8ff4d8'};
 const assetURL = name => window.arcadeAssets?.[name] || './'+name;
@@ -22,7 +25,7 @@ function readyArt(file) {
   return art.complete && art.naturalWidth ? art : null;
 }
 const pilotsArt = RUNNERS.map((_, i) => picture('pilot'+i));
-GARAGE.forEach((_, i) => {picture('vehicle'+i); picture('scenic'+i); picture('ridge'+i); picture('barrier'+i);});
+GARAGE.forEach((_, i) => {if (i < 4) {picture('vehicle'+i); picture('scenic'+i); picture('ridge'+i); picture('barrier'+i);}});
 
 let playingVoice = null;
 function stopVoice() {
@@ -40,7 +43,7 @@ function playVoice(index, line) {
 }
 
 function garageCar(x,y,vehicle,pilot,clock,grounded,boost,showroom=false){
-  const id=vehicle ?? 0, car=readyArt('vehicle'+id), portrait=readyArt('pilot'+pilot);
+  const id=GARAGE[vehicle ?? 0]?.base2d ?? vehicle ?? 0, car=readyArt('vehicle'+id), portrait=readyArt('pilot'+pilot);
   const kit=GARAGE[id], size=showroom?2.95:1.05, hover=id===3?Math.sin(clock*7)*2.5-4:0;
   const lean=showroom?-.025:boost?-.10:grounded?Math.sin(clock*40)*.012:-.09;
   if(!car){

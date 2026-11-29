@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='gran-carrera-distrito-caos-copa-3';
+const CACHE='gran-carrera-distrito-caos-copa-4';
 const SHELL=[
-  './','./index.html','./via.css','./via.js','./faces.js','./garage.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest','./ruta.js','./creditos.html','./privacidad.html','./dichos.js','./anuncios.js','./anuncios-config.js',
+  './','./index.html','./via.css','./via.js','./faces.js','./garage.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./vehiculos.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest','./ruta.js','./creditos.html','./privacidad.html','./dichos.js','./anuncios.js','./anuncios-config.js',
   './via192.png','./via512.png','./rally.html','./clasico.html','./recorrido.js',
   './patrocinio.js','./rally.webp','./icon192.png','./icon512.png',
   ...[0,1,2,3].flatMap(i=>[
@@ -9,6 +9,7 @@ const SHELL=[
   ]),
   ...Array.from({length:20},(_,i)=>[
     './art/pilot'+i+'.webp','./art/signature'+i+'.webp',
+    ...[0,1,2,3,4,5,6].map(v=>'./art/ride'+v+'-'+i+'.webp'),
     ...[0,1,2].map(j=>'./voice/'+i+'-'+j+'.mp3')
   ]).flat()
 ];

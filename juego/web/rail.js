@@ -508,17 +508,8 @@ function buildRailScene(){
   }
 
   const modelKit={T,ell,box,round,pipe,sign};
-  function car(index,pilot,world=scene){
-    const g=new T.Group(), driverKit=new T.Group();
-    if(index===SIGNATURE_RIDE){
-      const {wheels,seat,thrust}=buildSignatureKart(g,pilot,modelKit);
-      g.add(driverKit);
-      const head=buildPilot(driverKit,pilot,...seat,modelKit);
-      const hover=SIGNATURE_KARTS[pilot].chassis===3;
-      return {g,wheels,head,hover,shadow:shadow(world,0,0,2.72,3.49),thrust};
-    }
-    const shades=[0xff6d46,0x36cbad,0xe75472,0xa06bff], trim=[0xffdc94,0x8fffe1,0x85e4ff,0xffdb82];
-    const chassis=shades[index], highlight=trim[index], wheels=[];
+  function classicRide(g,index,pilot){
+    const [chassis,highlight]=themeColors(pilot), wheels=[];
     const big=index===2, moto=index===1, hover=index===3;
     if(hover){
       ell(g,0,.49,0,1.03,.37,1.56,chassis,'metal');
@@ -564,19 +555,34 @@ function buildRailScene(){
       round(g,x,y,hover?1.16:1.36,.23,.14,.062,.045,0xff6b9a,'light');
       round(g,x,y,hover?-1.22:-1.29,.25,.145,.055,.04,0xfff1b4,'light');
     }
-    g.add(driverKit);
-    const head=buildPilot(driverKit,pilot,0,big?1.49:moto?1.10:hover?1.02:.94,big?-.17:.24,modelKit);
     const badge=String(pilot+31);
     const badgeY=big?.78:moto?.50:hover?.53:.48;
     sign(g,badge,0,badgeY,hover?1.46:1.45,moto?.27:.44,.19,highlight,0x302547);
     if(!moto)sign(g,badge,0,big?.80:.48,hover?-1.55:-1.34,.45,.18,highlight,0x302547,Math.PI);
-    const chassisShadow=shadow(world,0,0,2.72,3.49);
     const thrust=new T.Group();g.add(thrust);
     for(const side of [-1,1]){
       ell(thrust,side*.43,.35,1.34,.105,.102,.54,highlight,'light');
       ell(thrust,side*.43,.35,1.55,.071,.067,.38,0xffffff,'light');
     }
-    return {g,wheels,head,hover,shadow:chassisShadow,thrust};
+    return {wheels,thrust,hover,seat:[0,big?1.49:moto?1.10:hover?1.02:.94,big?-.17:.24]};
+  }
+  // Arma vehículo + piloto. El vehículo va achicado (RIDE_SCALE) y el piloto
+  // agrandado (RIDER_SCALE): el personaje siempre se ve más grande que lo que maneja.
+  function car(index,pilot,world=scene){
+    const g=new T.Group(), body=new T.Group(), driverKit=new T.Group();
+    g.add(body,driverKit);
+    let ride;
+    if(index===SIGNATURE_RIDE){
+      ride=buildSignatureKart(body,pilot,modelKit);
+      ride.hover=SIGNATURE_KARTS[pilot].chassis===3;
+    }else if(index>=4)ride=buildRideVehicle(body,index,pilot,modelKit);
+    else ride=classicRide(body,index,pilot);
+    body.scale.setScalar(RIDE_SCALE);
+    const [sx,sy,sz]=ride.seat;
+    driverKit.position.set(sx*RIDE_SCALE,sy*RIDE_SCALE,sz*RIDE_SCALE);
+    driverKit.scale.setScalar(RIDER_SCALE);
+    const head=buildPilot(driverKit,pilot,0,0,0,modelKit);
+    return {g,wheels:ride.wheels,head,hover:ride.hover,shadow:shadow(world,0,0,2.72*RIDE_SCALE,3.49*RIDE_SCALE),thrust:ride.thrust};
   }
 
   function striped(parent,w,y,z){
@@ -802,7 +808,7 @@ function buildRailScene(){
     model.g.rotation.x=menu?0:clamp(-gameState.vy*.00028,-.26,.28);
     model.g.scale.y+=(1-slide*.39-model.g.scale.y)*Math.min(dt*15,1);
     model.shadow.position.x=px;
-    model.shadow.scale.set(2.72+air*.32,3.49+air*.32,1);
+    model.shadow.scale.set(2.72*RIDE_SCALE+air*.32,3.49*RIDE_SCALE+air*.32,1);
     model.g.visible=menu||gameState.flash<=0||Math.floor(gameState.flash*13)%2===0;
     model.thrust.visible=active||model.hover;
     model.thrust.scale.z=active?1.55+Math.sin(time*68)*.32:.29;
