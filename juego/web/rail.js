@@ -88,6 +88,7 @@ function simulateRail(dt){
   const oldX=g.x;
   g.roadSpeed=g.diff.speed+car.speed+(g.extraSpeed||0)+(g.burst>0?car.push:0)+(g.festivalBoost>0?84:0);
   g.drag=g.slide>0?1:0;
+  g.roadSpeed*=factorChasis(g);
   g.x+=g.roadSpeed*dt;
   updateRivales(g,dt);
   const gravity=((g.burst>0&&!ground)?390:input.held&&g.vy<0?1120:1970)*(car.gravity||1);
@@ -124,7 +125,7 @@ function simulateRail(dt){
       if(p.pit<3&&GROUND-g.y>(p.pit===2?56:23)){g.count+=3;beep(540,855,.11);continue;}
       if(g.flash>0)continue;
       roadEffect(p.pit===3?'pit-deep':'pit-hit');heavyImpact(p.pit===3?'pit-deep':'pit-hit');
-      railScene?.spark(0,p.lane,g.x,0x9b9191,p.pit===3?26:13);
+      railScene?.spark(0,p.lane,g.x,0x9b9191,p.pit===3?26:13);golpeChasis(g,p.pit===3?30:15);
       g.hearts-=p.pit===3?2:1;g.flash=1.25;g.burst=0;g.slide=0;
       if(g.hearts<=0){finish(false);return;}
       g.news=p.pit===3?'¡Pozo profundo! Se fue media suspensión.':golpeDe(g.pilot);g.headline=2.2;
@@ -135,11 +136,11 @@ function simulateRail(dt){
     if(jumped||slid){g.count+=3;beep(540,855,.11);continue;}
     if(g.burst>0&&p.kind!==2){
       p.spent=true;g.count+=2;
-      railScene?.spark(0,p.lane,g.x,0xff9563,13);roadEffect('rattle');
+      railScene?.spark(0,p.lane,g.x,0xff9563,13);roadEffect('rattle');golpeChasis(g,3);
       continue;
     }
     if(g.flash>0)continue;
-    g.hearts--;g.flash=1.25;g.burst=0;g.slide=0;
+    g.hearts--;g.flash=1.25;g.burst=0;g.slide=0;golpeChasis(g,12);
     railScene?.spark(0,p.lane,g.x,0xff6b79,18);roadEffect('crash');heavyImpact('pit-hit');
     if(g.hearts<=0){finish(false);return;}
     g.news=golpeDe(g.pilot);g.headline=2.2;

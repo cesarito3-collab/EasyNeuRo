@@ -124,7 +124,7 @@ function begin(config){
   $('pause').textContent='II';
   $('hud-stage').textContent=parada?'Etapa '+parada.etapa+' · '+parada.ciudad.n+(parada.vuelta>1?' · Vuelta '+parada.vuelta:''):
     (daily?'Sprint · ':'')+(useRail?DISTRICTS:LEVELS)[stage].name+' · '+handling.name;
-  if(parada){game.fauna=faunaDe(parada.ciudad);aplicarBaches(game,parada.ciudad);}
+  if(parada){game.fauna=faunaDe(parada.ciudad);aplicarBaches(game,parada.ciudad);tallerAlLargar(game);}
   if(useRail)resetRivales(game);
   activateRaceAudio();
   updateHUD();
@@ -137,7 +137,7 @@ function updateHUD(){
     $('fire').title=PILOT_SHOTS[game.pilot][0];
     $('fire').disabled=game.shotCooldown>0;
   }
-  $('meters').textContent=(game.rivals?game.place+'.º de '+(game.rivals.length+1)+'  ·  ':'')+'♥ '.repeat(Math.max(0,game.hearts))+'  ·  '+game.count+(game.count===1?' ficha':' fichas');
+  $('meters').textContent=(game.chasis!==undefined&&game.chasis<100?'🔧 '+Math.round(game.chasis)+' %  ·  ':'')+(game.rivals?game.place+'.º de '+(game.rivals.length+1)+'  ·  ':'')+'♥ '.repeat(Math.max(0,game.hearts))+'  ·  '+game.count+(game.count===1?' ficha':' fichas');
   $('dash').textContent=game.cool>0?'»  Recargando':'»  '+game.handling.ability;
   $('dash').classList.toggle('charging',game.cool>0);
   $('progress').value=game.x/game.finish;
@@ -568,6 +568,7 @@ function finish(win){
     if(g.parada.etapa>record)save('ruta.record',g.parada.etapa);
     save('ruta.progreso',{inicio:g.ruta.inicio,nivel:g.ruta.nivel+1,tier:g.tier,pilot:g.pilot,ride:g.ride});
   }
+  tallerAlTerminar(g,win);pintarTaller(g);
   $('result-quote').textContent='«'+dichoDe(g.pilot,win)+'» — '+RUNNERS[g.pilot].name;
   $('result-rank').hidden=!win;
   if(win){
@@ -824,6 +825,7 @@ paintContinue();
 $('start-route').hidden=!railScene;
 $('start-route').onclick=()=>{
   const inicio=+$('route-start').value;save('ruta.salida',inicio);
+  tallerNuevo();
   begin({ruta:{inicio,nivel:0},rail:true});
 };
 $('continue-route').onclick=()=>{

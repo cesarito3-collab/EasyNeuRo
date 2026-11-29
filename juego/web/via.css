@@ -78,6 +78,7 @@ button,select,input{background:#2b2443;border-color:#725978}button:hover{backgro
 #continue-route{flex:1;background:#1d3b55;border-color:#9af4da;color:#9af4da}
 #revive{flex:1;background:#ff6b79;color:#101e34;border-color:#ff6b79;font-weight:900}
 .quote{font-style:italic;color:#9af4da;margin:6px 0}
+#result .taller{margin:.6rem 0;padding:.55rem .7rem;border:1px solid #514a7a;border-radius:12px;background:#1d1838}#result .taller h3{margin:0 0 .2rem;font-size:.95rem;color:#ffce62}#result .taller p{margin:.1rem 0 .3rem;font-size:.85rem}#result .taller button{flex:1;min-width:140px;font-size:.8rem}
 #result .rank{margin:.3rem 0;color:#ffce62;font-weight:800}
 #result .rank.new{animation:rankPop .6s ease-out}
 @keyframes rankPop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
