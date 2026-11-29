@@ -106,9 +106,30 @@ function simulateRail(dt){
     railScene?.spark(g.side*.5,p.lane,g.x,0xffd184,4);
   }
   for(const p of g.hazards){
-    if(p.spent||p.checked||oldX>p.x-11||g.x<p.x-11)continue;
+    if(p.warned||p.spent||p.checked||p.x-g.x>260||p.x<g.x)continue;
+    if(p.pit>=2||(p.kind===2&&g.fauna?.b==='officer')){
+      p.warned=true;
+      if(Math.abs(g.lane-p.lane)<.5){
+        g.news=p.pit===3?'¡Jake bache! Pozo profundo, cambiá de carril.':p.pit?'¡Jake bache!':'¡Jake, zorro! Control adelante.';
+        g.headline=1.6;roadEffect('pit-alert');
+      }
+    }
+  }
+  for(const p of g.hazards){
+    const reach=p.pit===3?36:p.pit===2?23:11;
+    if(p.spent||p.checked||oldX>p.x-reach||g.x<p.x-reach)continue;
     p.checked=true;
-    if(Math.abs(g.side-p.lane)>.43)continue;
+    if(Math.abs(g.side-p.lane)>(p.pit===3?.52:.43))continue;
+    if(p.pit){
+      if(p.pit<3&&GROUND-g.y>(p.pit===2?56:23)){g.count+=3;beep(540,855,.11);continue;}
+      if(g.flash>0)continue;
+      roadEffect(p.pit===3?'pit-deep':'pit-hit');heavyImpact(p.pit===3?'pit-deep':'pit-hit');
+      railScene?.spark(0,p.lane,g.x,0x9b9191,p.pit===3?26:13);
+      g.hearts-=p.pit===3?2:1;g.flash=1.25;g.burst=0;g.slide=0;
+      if(g.hearts<=0){finish(false);return;}
+      g.news=p.pit===3?'¡Pozo profundo! Se fue media suspensión.':golpeDe(g.pilot);g.headline=2.2;
+      continue;
+    }
     const jumped=GROUND-g.y>48 && p.kind===0;
     const slid=g.slide>0 && p.kind===1;
     if(jumped||slid){g.count+=3;beep(540,855,.11);continue;}
@@ -682,13 +703,58 @@ function buildRailScene(){
   tokenPool.frustumCulled=false;tokenCore.frustumCulled=false;coins.add(tokenPool,tokenCore);
   const mover=new T.Object3D();
   const sceneryObstacles=new T.Group();scene.add(sceneryObstacles);
-  const variantCache=[];
+  const variantCache={};
+  const roadPits=new T.Group();scene.add(roadPits);
+  const pitPool=[];
+  for(const severity of [1,2,3]){
+    for(let index=0;index<4;index++){
+      const pit=new T.Group();roadPits.add(pit);
+      const r=.81+severity*.25, depth=.78+severity*.49;
+      const outline=new T.Shape(), lake=new T.Shape();
+      for(let point=0;point<=16;point++){
+        const a=point*Math.PI/8;
+        const edge=(.83+.14*Math.cos(a*3+.5)+.08*Math.sin(a*7));
+        const x=Math.cos(a)*r*edge, z=Math.sin(a)*depth*edge;
+        if(point===0){outline.moveTo(x,z);lake.moveTo(x*.81,z*.83);}
+        else{outline.lineTo(x,z);lake.lineTo(x*.81,z*.83);}
+      }
+      const rim=mesh(pit,new T.ShapeGeometry(outline),paint(0x443541),0,.035,0);
+      rim.rotation.x=-Math.PI/2;
+      const water=mesh(pit,new T.ShapeGeometry(lake),paint(0x110e1b,'metal'),0,.046,0);
+      water.rotation.x=-Math.PI/2;
+      for(let j=0;j<4;j++){
+        const sheen=ell(pit,Math.sin(j*2.6)*.35,.055,(j-1.5)*.20,.16+(.45+.43*Math.sin(j*3))*severity*.13,.008,.032+j*.006,0x564f63,'metal');
+        sheen.rotation.y=j*.15;
+      }
+      if(severity>1){
+        for(const side of [-1,1]){
+          const x=side*(r*.87+.13);
+          pipe(pit,x,.22,depth*.58,.07,.40,0xd98d43);
+          ell(pit,x,.43,depth*.58,.093,.071,.085,severity===3?0xff8b54:0xffcb61,'light');
+        }
+        if(severity===3)sign(pit,'POZO',0,.81,-depth*.78,1.01,.32,0xffedbd,0x712b27);
+      }
+      pit.visible=false;
+      pitPool.push({severity,pit});
+    }
+  }
+  function paintPits(route,cruise){
+    for(const entry of pitPool)entry.pit.visible=false;
+    for(const p of route){
+      const z=cruise-p.x*WORLD_SCALE;
+      if(!p.pit||z>8||z<-106)continue;
+      const entry=pitPool.find(c=>c.severity===p.pit&&!c.pit.visible);
+      if(!entry)continue;
+      entry.pit.visible=true;entry.pit.position.set(p.lane*TRACK_LANE,0,z);
+    }
+  }
   const pool=[];
-  function setupTraffic(index){
+  function setupTraffic(index,fauna){
     sceneryObstacles.clear();pool.length=0;
-    if(!variantCache[index])variantCache[index]=[0,1,2].map(kind=>obstacle(index,kind));
+    const key=index+':'+(fauna?fauna.j+'/'+fauna.b:'');
+    if(!variantCache[key])variantCache[key]=[0,1,2].map(kind=>(fauna&&livingObstacle(fauna,kind,modelKit))||obstacle(index,kind));
     for(let i=0;i<30;i++){
-      const kinds=variantCache[index].map(item=>item.clone());
+      const kinds=variantCache[key].map(item=>item.clone());
       const wrapper=new T.Group();
       for(const child of kinds)wrapper.add(child);
       sceneryObstacles.add(wrapper);pool.push({wrapper,kinds});
@@ -788,7 +854,8 @@ function buildRailScene(){
     if(!resizeViewport())return;
     inspectionFrame='';
     setupDistrict(stage);
-    if(trafficDist!==stage){trafficDist=stage;setupTraffic(stage);}
+    const fauna=menu?null:gameState.fauna||null, trafficKey=stage+':'+(fauna?fauna.j+'/'+fauna.b:'');
+    if(trafficDist!==trafficKey){trafficDist=trafficKey;setupTraffic(stage,fauna);}
     if(previousGame!==gameState){
       previousGame=gameState;
       for(const f of fragments){f.time=0;f.object.visible=false;}
@@ -879,12 +946,14 @@ function buildRailScene(){
       :gameState.hazards;
     for(const p of route){
       const z=cruise-p.x*WORLD_SCALE;
-      if(p.spent||z>9||z<-147||obCount>=pool.length)continue;
+      if(p.pit||p.spent||z>9||z<-147||obCount>=pool.length)continue;
       const instance=pool[obCount++];
-      instance.wrapper.visible=true;instance.wrapper.position.set(p.lane*TRACK_LANE,0,z);
+      const action=animateLivingObstacle(instance.kinds[p.kind],time,p.x*.012);
+      instance.wrapper.visible=true;instance.wrapper.position.set(p.lane*TRACK_LANE,action,z);
       for(let i=0;i<3;i++)instance.kinds[i].visible=i===p.kind;
     }
     for(let i=obCount;i<pool.length;i++)pool[i].wrapper.visible=false;
+    paintPits(route,cruise);
     const collecting=menu?Array.from({length:12},(_,i)=>({x:(cruise+7+i*2.1)/WORLD_SCALE,lane:i>6?1:0,air:0})):gameState.pickups;
     for(const p of collecting){
       const z=cruise-p.x*WORLD_SCALE;

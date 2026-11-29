@@ -124,6 +124,7 @@ function begin(config){
   $('pause').textContent='II';
   $('hud-stage').textContent=parada?'Etapa '+parada.etapa+' · '+parada.ciudad.n+(parada.vuelta>1?' · Vuelta '+parada.vuelta:''):
     (daily?'Sprint · ':'')+(useRail?DISTRICTS:LEVELS)[stage].name+' · '+handling.name;
+  if(parada){game.fauna=faunaDe(parada.ciudad);aplicarBaches(game,parada.ciudad);}
   if(useRail)resetRivales(game);
   activateRaceAudio();
   updateHUD();

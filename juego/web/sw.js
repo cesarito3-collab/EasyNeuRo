@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='gran-carrera-distrito-caos-copa-7';
+const CACHE='gran-carrera-distrito-caos-copa-9';
 const SHELL=[
-  './','./index.html','./via.css','./via.js','./faces.js','./garage.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./vehiculos.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest','./ruta.js','./creditos.html','./privacidad.html','./dichos.js','./titulos.js','./rivales.js','./sonido.js','./anuncios.js','./anuncios-config.js',
+  './','./index.html','./via.css','./via.js','./faces.js','./garage.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./vehiculos.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest','./ruta.js','./creditos.html','./privacidad.html','./dichos.js','./titulos.js','./fauna.js','./rivales.js','./sonido.js','./anuncios.js','./anuncios-config.js',
   './via192.png','./via512.png','./rally.html','./clasico.html','./recorrido.js',
   './patrocinio.js','./rally.webp','./icon192.png','./icon512.png',
   ...[0,1,2,3].flatMap(i=>[
