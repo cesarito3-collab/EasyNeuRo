@@ -816,6 +816,10 @@ function buildRailScene(){
     model.thrust.scale.z=active?1.55+Math.sin(time*68)*.32:.29;
     for(const w of model.wheels)w.rotation.x=cruise*2.48;
     model.head.rotation.y=Math.sin(time*3)*(menu?.13:.035);
+    if(menu)posePilot(model.head,'ride',time,{steer:Math.sin(time*1.3)*.4});
+    else if(gameState.x>=gameState.finish)posePilot(model.head,'dance',time);
+    else if(gameState.flash>.6)posePilot(model.head,'hit',time);
+    else posePilot(model.head,'ride',time,{steer:clamp((gameState.side-gameState.lane)*1.6,-1,1)});
     targetX+=(px-targetX)*Math.min(dt*6.5,1);
     const narrow=camera.aspect<.83;
     if(menu){
@@ -891,12 +895,14 @@ function buildRailScene(){
   gallery.add(display);
   let galleryKey='', inspectionFrame='';
   const exhibitBounds=new T.Box3(), exhibitCenter=new T.Vector3(), exhibitSize=new T.Vector3();
-  function inspect(pilot,vehicle,view,angle){
+  let galleryHead=null;
+  function inspect(pilot,vehicle,view,angle,time){
     if(!resizeViewport())return;
     const face=view==='face';
     const key=[pilot,vehicle,view].join(':');
+    const animated=time!==undefined&&!window.poseFija;
     const frame=[key,angle,camWidth,camHeight].join(':');
-    if(frame===inspectionFrame)return;
+    if(frame===inspectionFrame&&!animated)return;
     if(key!==galleryKey){
       display.clear();
       let head;
@@ -908,10 +914,14 @@ function buildRailScene(){
         head=preview.head;
       }
       head.userData.likenessReady?.then(()=>{if(key===galleryKey)inspectionFrame='';});
+      galleryHead=head;
+      posePilot(head,face?'dance':'ride',0,{seated:!face});
       exhibitBounds.setFromObject(display).getCenter(exhibitCenter);
       exhibitBounds.getSize(exhibitSize);
       galleryKey=key;
     }
+    if(animated)posePilot(galleryHead,'dance',time,{seated:!face});
+    else posePilot(galleryHead,face?'stand':'ride',0,{seated:!face});
     const aspect=camWidth/camHeight, radians=angle*Math.PI/180;
     const fit=Math.max(exhibitSize.y,Math.max(exhibitSize.x,exhibitSize.z)/Math.min(aspect,1.4));
     const radius=fit/(2*Math.tan(galleryCamera.fov*Math.PI/360))*(face?1.39:1.49);

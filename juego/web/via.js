@@ -416,7 +416,7 @@ function draw(){
   $('screen').classList.toggle('rail-mode',depth);
   if(depth){
     if(menu&&inspecting){
-      railScene.inspect(runner,vehicle,inspecting,+$('inspect-angle').value);
+      railScene.inspect(runner,vehicle,inspecting,+$('inspect-angle').value,now);
     }else railScene.show(menu?null:game,now,menu,stage,menu?vehicle:game.ride,menu?runner:game.pilot);
     return;
   }
@@ -548,6 +548,7 @@ function paintRoster(){
   selectionUI(true);
 }
 function finish(win){
+  if(game.ride===SIGNATURE_RIDE)picture('signature'+game.pilot);else if(game.ride>=0)picture('ride'+game.ride+'-'+game.pilot);
   mode='result';clearInput();updateHUD();$('headline').hidden=true;$('controls').hidden=true;$('hud').hidden=true;
   const g=game, time=Math.round(g.clock*100), stage=(g.rail?DISTRICTS:LEVELS)[g.stage];
   const thresholds=g.daily?[20,40]:[32,61];
@@ -722,7 +723,9 @@ $('share').onclick=async()=>{
   }
 };
 $('player-name').onchange=()=>guardarNombreJugador($('player-name').value);
-$('card').onclick=()=>{
+$('card').onclick=async()=>{
+  const rideKey=game.ride===SIGNATURE_RIDE?'signature'+game.pilot:game.ride>=0?'ride'+game.ride+'-'+game.pilot:null;
+  if(rideKey&&!readyArt(rideKey)){try{await picture(rideKey).decode();}catch(e){}}
   guardarNombreJugador($('player-name').value);
   const card=document.createElement('canvas');card.width=1080;card.height=1080;
   const pen=card.getContext('2d'), stage=(game.rail?DISTRICTS:LEVELS)[game.stage];
@@ -730,10 +733,17 @@ $('card').onclick=()=>{
   pen.fillStyle='#101e34';pen.fillRect(0,0,1080,1080);
   const shot=Math.max(1080/capture.width,425/capture.height);
   pen.save();pen.beginPath();pen.rect(0,0,1080,425);pen.clip();
-  pen.drawImage(capture,540-capture.width*shot/2,212-capture.height*shot/2,capture.width*shot,capture.height*shot);pen.restore();
+  pen.drawImage(capture,540-capture.width*shot/2,Math.min(0,Math.max(425-capture.height*shot,212-capture.height*shot*.66)),capture.width*shot,capture.height*shot);pen.restore();
   pen.fillStyle='#ffce62';pen.fillRect(0,425,1080,12);pen.font='900 34px system-ui';pen.fillText('GRAN CARRERA',60,512);
   pen.fillStyle='#fff2d4';pen.font='900 95px system-ui';pen.fillText('DISTRITO CAOS',60,627,940);
   pen.drawImage(readyArt('pilot'+game.pilot)||faceFrame(game.pilot,2),843,445,177,177);
+  const rideArt=rideKey&&readyArt(rideKey);
+  if(rideArt){
+    const rw=330,rh=rw*rideArt.height/rideArt.width,rx=1080-rw-28,ry=425-rh-18;
+    pen.fillStyle='rgba(16,30,52,.72)';pen.beginPath();pen.roundRect(rx-12,ry-12,rw+24,rh+24,22);pen.fill();
+    pen.drawImage(rideArt,rx,ry,rw,rh);
+  }
+  pen.fillStyle='#fff2d4';
   pen.font='700 37px system-ui';pen.fillText(stage.name+' · '+game.diff.name,60,715,940);
   pen.fillText($('result-info').textContent,60,782,940);
   const titulo=tituloActual(), jugador=nombreJugador();

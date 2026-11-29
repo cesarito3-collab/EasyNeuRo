@@ -371,11 +371,30 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
   ell(suit,0,-.328,.021,.34,.257,.244,jersey);
   ell(suit,0,-.178,.023,.15,.117,.148,skin);
   neckCloth(accent,0x25355b);
+  // Brazos y piernas livianos: grupos con articulación (hombro, codo, cadera,
+  // rodilla) hechos con la misma esfera compartida. Sin esqueleto ni skinning:
+  // se animan girando los grupos (ver posePilot).
+  const pants=new T.Color(jersey).multiplyScalar(.42).getHex();
+  const limbs={arms:[],elbows:[],hips:[],knees:[]};
+  function joint(p,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g;}
   for(const side of [-1,1]){
     gem(suit,side*.282,-.256,-.033,.13,.14,.116,jersey,side*.20);
-    gem(suit,side*.285,-.323,-.153,.091,.124,.079,jersey,-side*.13);
-    gem(suit,side*.242,-.365,-.243,.080,.076,.081,accent,-side*.17);
+    const shoulder=joint(suit,side*.31,-.25,-.03);
+    ell(shoulder,0,-.10,0,.078,.125,.078,jersey);
+    const elbow=joint(shoulder,0,-.20,0);
+    ell(elbow,0,-.08,0,.068,.10,.068,jersey);
+    ell(elbow,0,-.155,0,.075,.03,.075,accent);
+    ell(elbow,0,-.215,0,.072,.072,.072,skin);
+    const hip=joint(suit,side*.15,-.50,-.02);
+    ell(hip,0,0,-.12,.088,.085,.15,pants);
+    const knee=joint(hip,0,0,-.24);
+    ell(knee,0,-.10,0,.074,.12,.074,pants);
+    ell(knee,0,-.215,-.05,.085,.06,.13,0xf4f1ea);
+    ell(knee,0,-.255,-.05,.088,.02,.134,accent);
+    limbs.arms.push(shoulder);limbs.elbows.push(elbow);limbs.hips.push(hip);limbs.knees.push(knee);
   }
+  head.userData.limbs=limbs;head.userData.dance=index%6;
+  posePilot(head,'ride');
   round(suit,0,-.308,.245,.17,.108,.035,.022,accent);
   gem(suit,0,-.306,.268,.039,.037,.015,jersey);
 
@@ -419,11 +438,12 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
   // Nuca con pelo: desde la cámara de carrera se ve la parte de atrás de la cabeza.
   else if(index!==15&&index!==16)gem(head,0,.11,.165,.29,.21,.16,hair);
 
+  function inHand(o,side,y){const e=limbs.elbows[side>0?1:0];if(!e)return;e.add(o);o.position.set(0,y,-.03);}
   switch(index){
     case 0:{ // La Reina del Chisme · celular dorado gigante
       longHair(hair,1.05);
       gem(head,.16,.25,-.06,.06,.16,.18,0xe8b46a,-.4);
-      const phone=new T.Group();phone.position.set(.33,-.11,-.13);phone.rotation.set(-.25,-.35,-.18);suit.add(phone);
+      const phone=new T.Group();phone.position.set(.33,-.11,-.13);phone.rotation.set(-.25,-.35,-.18);suit.add(phone);inHand(phone,1,-0.27);
       round(phone,0,0,0,.15,.25,.028,.022,0xffcf55,'metal');
       round(phone,0,.005,-.016,.125,.205,.006,.012,0x2b2444,'light');
       ell(phone,0,.07,-.022,.03,.03,.005,0xff5fa2,'light');
@@ -435,7 +455,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
       pipe(head,0,.300,.050,.250,.150,0xe8d49a);
       pipe(head,0,.235,.050,.420,.022,0xe2cc8e);
       pipe(head,0,.260,.050,.254,.040,0x3f6b4b);
-      const watch=new T.Group();watch.position.set(-.33,-.24,-.07);watch.rotation.z=.25;suit.add(watch);
+      const watch=new T.Group();watch.position.set(-.33,-.24,-.07);watch.rotation.z=.25;suit.add(watch);inHand(watch,-1,-0.17);
       pipe(watch,0,0,0,.105,.045,0xffd36b,'z','metal');
       pipe(watch,0,0,-.024,.085,.01,0xfdf7e6,'z','light');
       box(watch,0,.03,-.03,.010,.06,.006,0x302b46);box(watch,.02,0,-.03,.05,.010,.006,0x302b46);
@@ -464,7 +484,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
       gem(head,0,.245,.072,width*1.05,.188,.249,hair);
       for(const [i,angle] of [-.7,-.4,-.1,.25,.6].entries())gem(head,(i-2)*.115,.30+.05*Math.sin(i*2),-.02,.13,.20,.15,hair,angle);
       for(const side of [-1,1])gem(head,side*.27,.05,.0,.06,.15,.09,hair,side*.2);
-      const mega=new T.Group();mega.position.set(.36,-.12,-.02);mega.rotation.set(0,-Math.PI/2+.35,.35);suit.add(mega);
+      const mega=new T.Group();mega.position.set(.36,-.12,-.02);mega.rotation.set(0,-Math.PI/2+.35,.35);suit.add(mega);inHand(mega,1,-0.27);
       pipe(mega,0,0,-.10,.075,.16,0xf0c64a,'z','metal');
       pipe(mega,0,0,-.19,.095,.02,0xffe48a,'z','metal');
       round(mega,0,0,.04,.15,.18,.06,.02,0x3a3c4f);
@@ -474,7 +494,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
     }
     case 5:{ // El Zurdito Mágico · botín izquierdo de oro
       sidepart(hair,'comb');
-      const boot=new T.Group();boot.position.set(-.33,-.16,-.12);boot.rotation.set(0,.4,.35);suit.add(boot);
+      const boot=new T.Group();boot.position.set(-.33,-.16,-.12);boot.rotation.set(0,.4,.35);suit.add(boot);inHand(boot,-1,-0.28);
       round(boot,0,0,0,.10,.11,.24,.04,0xffcf3d,'metal');
       round(boot,0,-.06,-.02,.105,.03,.26,.012,0x2b2b38);
       for(let i=0;i<3;i++)box(boot,0,.055,-.06+i*.05,.08,.012,.012,0xffffff,'light');
@@ -485,7 +505,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
     case 6:{ // La Cumbiera Turbo · micrófono con brillos
       longHair(hair,1.0);
       for(const side of [-1,1])gem(head,side*.235,.20,.02,.07,.05,.12,0xffffff,side*.3);
-      const mic=new T.Group();mic.position.set(.30,-.13,-.16);mic.rotation.set(.45,0,-.25);suit.add(mic);
+      const mic=new T.Group();mic.position.set(.30,-.13,-.16);mic.rotation.set(.45,0,-.25);suit.add(mic);inHand(mic,1,-0.26);
       pipe(mic,0,-.10,0,.03,.22,0xff9be0,'y','metal');
       ell(mic,0,.06,0,.075,.075,.075,0xd9dde6,'metal');
       for(let i=0;i<6;i++){const a=i*Math.PI/3;ell(mic,Math.cos(a)*.072,.06+Math.sin(a)*.03,Math.sin(a)*.072,.016,.016,.016,[0xffffff,0xff9be0,0x9bf7ff][i%3],'light');}
@@ -521,7 +541,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
         gem(head,Math.cos(a)*.30,.18+Math.sin(a)*.18,.10+Math.abs(Math.sin(a))*.05,.08,.08,.08,hair);
       }
       gem(head,0,.39,.08,.17,.11,.16,hair);
-      const fan=new T.Group();fan.position.set(.32,-.06,-.10);fan.rotation.set(-.3,-.4,-.3);suit.add(fan);
+      const fan=new T.Group();fan.position.set(.32,-.06,-.10);fan.rotation.set(-.3,-.4,-.3);suit.add(fan);inHand(fan,1,-0.27);
       const lights=[0xff5fa2,0x5ff0ff,0xffe14a,0x9b7bff,0x4ff0a0];
       for(let i=0;i<9;i++){
         const a=-1.0+i*.25;
@@ -534,7 +554,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
     }
     case 10:{ // O Narrador do Gol · micrófono antiguo
       sidepart(hair,'silver');spectacles(0x3a3340,0x9fc6d8);
-      const mic=new T.Group();mic.position.set(.30,-.10,-.17);mic.rotation.set(.3,0,-.2);suit.add(mic);
+      const mic=new T.Group();mic.position.set(.30,-.10,-.17);mic.rotation.set(.3,0,-.2);suit.add(mic);inHand(mic,1,-0.26);
       pipe(mic,0,-.12,0,.025,.20,0x3a3340,'y','metal');
       round(mic,0,.06,0,.13,.17,.09,.04,0xd9dde6,'metal');
       for(let i=0;i<4;i++)box(mic,0,.0+i*.04,-.047,.10,.01,.006,0x5a5f74);
@@ -546,7 +566,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
       sidepart(hair,'comb');
       round(suit,0,-.34,-.235,.34,.26,.02,.02,0xf4e1c1);
       round(suit,0,-.19,-.24,.18,.03,.015,.01,0xf4e1c1);
-      const tong=new T.Group();tong.position.set(.34,-.12,-.10);tong.rotation.set(.2,0,-.5);suit.add(tong);
+      const tong=new T.Group();tong.position.set(.34,-.12,-.10);tong.rotation.set(.2,0,-.5);suit.add(tong);inHand(tong,1,-0.26);
       for(const side of [-1,1]){
         const arm=box(tong,side*.025,.05,0,.022,.36,.022,0xd9dde6,'metal');arm.rotation.z=side*.08;
         box(tong,side*.04,.24,0,.04,.05,.04,0xd9dde6,'metal');
@@ -582,7 +602,7 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
       wireGlasses(pilot.glasses??0x6b4a3a);
       round(suit,0,-.34,-.235,.32,.24,.02,.02,0xfff1c9);
       for(let i=0;i<4;i++)ell(suit,(i-1.5)*.08,-.40,-.248,.02,.02,.006,0xe0703a);
-      const spoon=new T.Group();spoon.position.set(.33,-.06,-.10);spoon.rotation.set(.1,0,-.35);suit.add(spoon);
+      const spoon=new T.Group();spoon.position.set(.33,-.06,-.10);spoon.rotation.set(.1,0,-.35);suit.add(spoon);inHand(spoon,1,-0.26);
       pipe(spoon,0,-.08,0,.022,.40,0xc28a55);
       ell(spoon,0,.17,0,.075,.11,.025,0xc28a55);
       ell(spoon,0,.17,-.012,.055,.085,.012,0xa86e3e);
@@ -650,4 +670,58 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
   }
   applyPilotLikeness(head,index,{T,assetURL});
   return head;
+}
+
+// Poses y festejos propios (no copian bailes de otros juegos).
+// mode: 'ride' (manejando), 'hit' (golpe), 'stand' (parado), 'dance' (festejo).
+// seated: true cuando va arriba del vehículo, así las piernas no se mueven.
+function posePilot(head,mode,t=0,{steer=0,seated=true}={}){
+  const L=head&&head.userData.limbs;if(!L)return;
+  const {arms,elbows,hips,knees}=L, style=head.userData.dance||0;
+  const sides=[-1,1];
+  // Piernas
+  for(let i=0;i<2;i++){
+    if(seated||mode==='ride'){hips[i].rotation.set(0,0,0);knees[i].rotation.set(0,0,0);}
+    else{hips[i].rotation.set(-Math.PI/2,0,0);knees[i].rotation.set(Math.PI/2,0,0);}
+  }
+  if(mode==='ride'){
+    for(let i=0;i<2;i++){const side=sides[i];
+      arms[i].rotation.set(1.05,0,side*.10+steer*.35);elbows[i].rotation.set(.55,0,0);}
+    return;
+  }
+  if(mode==='hit'){
+    for(let i=0;i<2;i++){const side=sides[i], w=Math.sin(t*28+i*2)*.35;
+      arms[i].rotation.set(-.3+w,0,side*2.5);elbows[i].rotation.set(.4,0,0);}
+    return;
+  }
+  if(mode==='stand'){
+    arms[0].rotation.set(0,0,-.18);elbows[0].rotation.set(.2,0,0);
+    arms[1].rotation.set(0,0,2.7);elbows[1].rotation.set(.35,0,0);
+    return;
+  }
+  // Festejos
+  const b=Math.sin(t*7), c=Math.cos(t*7);
+  for(let i=0;i<2;i++){const side=sides[i], o=i?Math.PI:0, w=Math.sin(t*7+o);
+    switch(style){
+      case 0: // Manos al cielo saltando
+        arms[i].rotation.set(0,0,side*(2.6+.25*b));elbows[i].rotation.set(.2+.2*c,0,0);break;
+      case 1: // El remo
+        arms[i].rotation.set(1.2+.6*w,0,side*.25);elbows[i].rotation.set(.9,0,0);break;
+      case 2: // Puño al cielo y mano en la cintura
+        if(i){arms[i].rotation.set(0,0,2.9-.35*Math.abs(b));elbows[i].rotation.set(.6*Math.abs(c),0,0);}
+        else{arms[i].rotation.set(-.2,0,-.7);elbows[i].rotation.set(-1.6,0,0);}
+        break;
+      case 3: // La ola
+        arms[i].rotation.set(0,0,side*(1.55+.45*w));elbows[i].rotation.set(.5+.5*Math.sin(t*7+o+1),0,0);break;
+      case 4: // El pasito
+        arms[i].rotation.set(.5*w,0,side*.35);elbows[i].rotation.set(1.3,0,0);break;
+      default: // El molino
+        if(i){arms[i].rotation.set(t*9,0,.35);elbows[i].rotation.set(.1,0,0);}
+        else{arms[i].rotation.set(.3,0,-.5);elbows[i].rotation.set(1.2,0,0);}
+    }
+    if(!seated){
+      const kick=style===4?Math.max(0,Math.sin(t*7+o)):Math.max(0,Math.sin(t*14+o))*.35;
+      hips[i].rotation.set(-Math.PI/2+kick*.9,0,0);knees[i].rotation.set(Math.PI/2-kick*.5,0,0);
+    }
+  }
 }

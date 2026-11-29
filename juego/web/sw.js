@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='gran-carrera-distrito-caos-copa-6';
+const CACHE='gran-carrera-distrito-caos-copa-7';
 const SHELL=[
   './','./index.html','./via.css','./via.js','./faces.js','./garage.js','./face-likeness.js','./pilot-profiles.js','./pilot-model.js','./signature-karts.js','./vehiculos.js','./rail.js','./vendor/three.min.js','./manifest.webmanifest','./ruta.js','./creditos.html','./privacidad.html','./dichos.js','./titulos.js','./anuncios.js','./anuncios-config.js',
   './via192.png','./via512.png','./rally.html','./clasico.html','./recorrido.js',
