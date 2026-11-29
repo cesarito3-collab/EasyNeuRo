@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gran Carrera</string>
+    <string name="title_activity_main">Gran Carrera</string>
+    <string name="package_name">com.grancarrera.distritocaos</string>
+    <string name="custom_url_scheme">com.grancarrera.distritocaos</string>
+</resources>

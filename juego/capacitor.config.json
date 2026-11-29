@@ -1,0 +1,8 @@
+{
+  "appId": "com.grancarrera.distritocaos",
+  "appName": "Gran Carrera",
+  "webDir": "web",
+  "backgroundColor": "#081322",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

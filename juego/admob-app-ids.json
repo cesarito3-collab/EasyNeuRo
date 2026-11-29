@@ -1,0 +1,5 @@
+{
+  "_nota": "ID de APP de AdMob (llevan ~). Estos son los de PRUEBA de Google. Reemplazalos por los tuyos (AdMob > Apps > Configuración de la app) y corré: npm run nativo:configurar",
+  "android": "ca-app-pub-3940256099942544~3347511713",
+  "ios": "ca-app-pub-3940256099942544~1458002511"
+}
