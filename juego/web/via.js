@@ -167,6 +167,8 @@ function hurt(fallen){
     game.news='Volvés al puesto de control.';game.headline=2.5;
   }else{
     game.vy=-360;game.grounded=false;particles(game.x,game.y-20,'#ff7d75',12);
+    game.news=golpeDe(game.pilot);game.headline=2.2;
+    if(!muted)playVoice(game.pilot,3);
   }
 }
 function simulate(dt){
@@ -462,10 +464,11 @@ function draw(){
 }
 
 const CREWS=[
-  {name:'Pista', slots:[0,1,2,10,19]},
-  {name:'Protocolo', slots:[4,5,6,7,8]},
-  {name:'Escenario', slots:[9,11,12,13]},
-  {name:'Tarima', slots:[3,14,15,16,17,18]}
+  {name:'Paraguay', slots:[0,1,2,3]},
+  {name:'Argentina', slots:[4,5,6,7]},
+  {name:'Brasil', slots:[8,9,10,11]},
+  {name:'México', slots:[12,13,14,15]},
+  {name:'Mundo', slots:[16,17,18,19]}
 ];
 let crew=0;
 function vehicleHandling(id,pilot){
@@ -580,13 +583,13 @@ function finish(win){
   if(win){beep(440,880,.36,'triangle');if(!muted)playVoice(g.pilot,2);}
 }
 function decode(code){
-  const viaje=/^VL4\.(\d{1,2})\.(\d{1,4})\.([0-2])\.(\d{1,2})\.(\d{1,7})\.([0-4])$/.exec(code);
+  const viaje=/^VL4\.(\d{1,2})\.(\d{1,4})\.([0-2])\.(\d{1,2})\.(\d{1,7})\.([0-7])$/.exec(code);
   if(viaje){
     const [inicio,nivel,tier,pilot,target,ride]=viaje.slice(1).map(Number);
     if(inicio>=CIUDADES.length||pilot>=RUNNERS.length||target===0||!railScene)return null;
     return {ruta:{inicio,nivel},tier,pilot,ride,rail:true,daily:false,target};
   }
-  const match=/^VL([123])\.([0-9])\.([0-2])\.(\d{1,9})\.(\d{1,2})\.([01])\.(\d{1,7})(?:\.([0-4]))?$/.exec(code);
+  const match=/^VL([123])\.([0-9])\.([0-2])\.(\d{1,9})\.(\d{1,2})\.([01])\.(\d{1,7})(?:\.([0-7]))?$/.exec(code);
   if(!match || (match[1]!=='1')!==(match[8]!==undefined))return null;
   const [stage,tier,seed,pilot,daily,target]=match.slice(2,8).map(Number);
   const ride=match[1]!=='1'?Number(match[8]):-1;
@@ -697,7 +700,7 @@ $('audio').onclick=()=>{
   $('audio').textContent=muted?'♪':'♫';
   if(!muted && sound){sound.resume().catch(()=>{});beep(370,620);}
 };
-$('voice-preview').onclick=()=>playVoice(runner,0);
+$('voice-preview').onclick=()=>playVoice(runner,3);
 $('share').onclick=async()=>{
   const value=$('share-code').value;
   const message='¿Podés batir mi tiempo en Gran Carrera? '+value;

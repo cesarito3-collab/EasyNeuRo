@@ -174,7 +174,7 @@ function sculptPilotFace(head,index,pilot,profile,T,materials,geometries){
       const top=layer==='upper';
       const yy=(top?upper:lower)+(top?1:-1)*s*(.011+.009*(top?lid:shade))*arc;
       const color=skin.clone().lerp(eyeShade,(1-s)*(.12+shade*.17));
-      if(top)color.lerp(ink,(1-s)**2*(.33+(pilot.style==='chorus'?.43:0)));
+      if(top)color.lerp(ink,(1-s)**2*(.33+(pilot.style==='chorus'||pilot.fem?.43:0)));
       else color.lerp(blush,(1-s)*.28);
       return {x,y:yy,z:surface(x,yy)-.007-.007*(1-s)*arc,color};
     }
@@ -387,203 +387,264 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
     gem(head,side*(earX+.025*reach),.037,-.018,.032*size,.053*size,.024*size,inner,side*.19);
   }
 
+  // Pelo largo para las pilotos: casco de pelo, cortina atrás y mechones a los lados.
+  function longHair(color,length=1,bangs=true){
+    gem(head,0,.232,.059,.321,.178,.253,color);
+    gem(head,0,-.03-.07*length,.175,.300,.300*length,.135,color);
+    gem(head,0,.12,.16,.318,.22,.17,color);
+    for(const side of [-1,1]){
+      gem(head,side*.248,.070,.070,.098,.230,.160,color,side*.14);
+      gem(head,side*.222,-.110*length,.140,.118,.180*length,.160,color,-side*.22);
+    }
+    gem(suit,0,-.205,.205,.235,.120,.080,color);
+    if(bangs){
+      gem(head,-.085,.292,-.168,.205,.080,.110,color,.32);
+      gem(head,.135,.282,-.150,.140,.068,.100,color,-.42);
+    }
+  }
+  function lashes(){
+    for(const side of [-1,1]){
+      const ex=side*xEye, front=surface(ex,yEye+.045)-.012;
+      gem(head,ex,yEye+.045,front,.072,.013,.010,0x1d1722,side*.12);
+      gem(head,ex+side*.07,yEye+.06,front+.006,.020,.010,.008,0x1d1722,side*.6);
+    }
+  }
+  function mustache(color){
+    for(const side of [-1,1]){
+      const shape=[[side*.01,-.060],[side*.070,-.072],[side*.130,-.088],[side*.165,-.115]];
+      curve(head,shape.map(([xx,yy])=>[xx,yy,surface(xx,yy)-.020]),.024,color);
+    }
+  }
+  if(pilot.fem)lashes();
+  // Nuca con pelo: desde la cámara de carrera se ve la parte de atrás de la cabeza.
+  else if(index!==15&&index!==16)gem(head,0,.11,.165,.29,.21,.16,hair);
+
   switch(index){
-    case 0:{
-      gem(head,0,.246,.045,.347,.192,.269,0xe07e3a);
-      gem(head,0,.224,-.195,.292,.042,.139,0x79dcda);
-      for(const side of [-1,1]){
-        pipe(head,side*.325,.127,.065,.109,.085,0x26334d,'x');
-        pipe(head,side*.372,.127,.065,.073,.018,0xf6d98e,'x','metal');
-      }
-      gem(head,0,.323,.056,.070,.058,.226,0xf6d98e);
+    case 0:{ // La Reina del Chisme · celular dorado gigante
+      longHair(hair,1.05);
+      gem(head,.16,.25,-.06,.06,.16,.18,0xe8b46a,-.4);
+      const phone=new T.Group();phone.position.set(.33,-.11,-.13);phone.rotation.set(-.25,-.35,-.18);suit.add(phone);
+      round(phone,0,0,0,.15,.25,.028,.022,0xffcf55,'metal');
+      round(phone,0,.005,-.016,.125,.205,.006,.012,0x2b2444,'light');
+      ell(phone,0,.07,-.022,.03,.03,.005,0xff5fa2,'light');
+      for(const side of [-1,1])gem(head,side*.29,-.02,-.04,.022,.022,.022,0xffd36b);
+      break;
+    }
+    case 1:{ // El Patrón del Galpón · sombrero piri y reloj enorme
+      sidepart(hair,'silver');mustache(0x8d8783);
+      pipe(head,0,.300,.050,.250,.150,0xe8d49a);
+      pipe(head,0,.235,.050,.420,.022,0xe2cc8e);
+      pipe(head,0,.260,.050,.254,.040,0x3f6b4b);
+      const watch=new T.Group();watch.position.set(-.33,-.24,-.07);watch.rotation.z=.25;suit.add(watch);
+      pipe(watch,0,0,0,.105,.045,0xffd36b,'z','metal');
+      pipe(watch,0,0,-.024,.085,.01,0xfdf7e6,'z','light');
+      box(watch,0,.03,-.03,.010,.06,.006,0x302b46);box(watch,.02,0,-.03,.05,.010,.006,0x302b46);
+      break;
+    }
+    case 2:{ // Tereré Turbo · guampa con hielo que no se acaba
+      sidepart(hair,'upsweep');
+      pipe(suit,.31,-.235,-.05,.075,.150,0x9a6a3d);
+      pipe(suit,.31,-.150,-.05,.077,.026,0xead4a9,'y','metal');
+      for(const [dx,dz] of [[-.02,-.02],[.025,.01],[0,.03]])box(suit,.31+dx,-.122,-.05+dz,.045,.045,.045,0xd9fbff,'light');
+      const straw=pipe(suit,.325,-.08,-.04,.012,.14,0xd8dde6,'y','metal');straw.rotation.z=-.22;
       stripe(accent,.08);
       break;
     }
-    case 1:{
-      sidepart(hair);
-      stripe(0xe6f4f5,.04);
+    case 3:{ // La Diva de la Polka · arpa en la espalda
+      longHair(hair,1.15,false);
+      gem(head,-.20,.25,-.08,.05,.05,.05,0xff6b7a);gem(head,-.235,.24,-.05,.04,.04,.04,0xffd36b);
+      const harp=new T.Group();harp.position.set(0,-.18,.30);harp.rotation.z=.12;suit.add(harp);
+      curve(harp,[[-.16,-.24,0],[-.20,.05,0],[-.08,.32,0],[.12,.30,0]],.026,0xb5793f);
+      curve(harp,[[.12,.30,0],[.16,.02,0],[.13,-.24,0]],.024,0xb5793f);
+      box(harp,-.015,-.25,0,.31,.035,.04,0xb5793f);
+      for(let i=0;i<5;i++)box(harp,-.13+i*.055,-.02+i*.035,0,.006,.42-i*.06,.006,0xfff1c4,'metal');
       break;
     }
-    case 2:{
-      sidepart(hair,'crest');
-      stripe(accent,.16);
-      break;
-    }
-    case 3:{
+    case 4:{ // El Profe del Ajuste · megáfono con forma de calculadora
       gem(head,0,.245,.072,width*1.05,.188,.249,hair);
-      for(const [i,angle] of [-.64,-.44,-.25,.18,.53].entries()){
-        gem(head,(i-2)*.110,.283+.047*Math.sin(i),-.045,.125,.184,.150,hair,angle);
-      }
-      for(const side of [-1,1])gem(head,side*.266,.024,-.006,.051,.143,.079,hair,side*.17);
-      // Checker patch and broad chin make a track mechanic rather than a costume.
-      for(let i=0;i<3;i++)box(suit,(i-1)*.056,-.310,.254,.037,.052,.031,i===1?jersey:accent);
-
+      for(const [i,angle] of [-.7,-.4,-.1,.25,.6].entries())gem(head,(i-2)*.115,.30+.05*Math.sin(i*2),-.02,.13,.20,.15,hair,angle);
+      for(const side of [-1,1])gem(head,side*.27,.05,.0,.06,.15,.09,hair,side*.2);
+      const mega=new T.Group();mega.position.set(.36,-.12,-.02);mega.rotation.set(0,-Math.PI/2+.35,.35);suit.add(mega);
+      pipe(mega,0,0,-.10,.075,.16,0xf0c64a,'z','metal');
+      pipe(mega,0,0,-.19,.095,.02,0xffe48a,'z','metal');
+      round(mega,0,0,.04,.15,.18,.06,.02,0x3a3c4f);
+      for(let r=0;r<3;r++)for(let c=0;c<3;c++)box(mega,(c-1)*.04,.03-r*.04,.075,.03,.03,.012,r===0&&c===2?0xff6b5a:0xdfe4ef,'light');
+      round(suit,0,-.272,-.25,.05,.17,.02,.015,0xf0c64a);
       break;
     }
-    case 4:{
-      sidepart(hair,'silver');wireGlasses(pilot.glasses??0x5f4c46);
-      stripe(0xd88074,.014);
-      for(const side of [-1,1])for(let i=0;i<3;i++){
-        const patch=box(suit,side*.167,-.254-i*.049,.25,.045,.029,.012,accent);
-        patch.rotation.z=Math.PI*.25;
-      }
-
-      break;
-    }
-    case 5:{
+    case 5:{ // El Zurdito Mágico · botín izquierdo de oro
       sidepart(hair,'comb');
-
-      const cuff=round(suit,-.319,-.185,-.101,.106,.092,.097,.025,0xffe5cf);
-      cuff.rotation.z=.30;
-      gem(suit,-.362,-.114,-.122,.060,.073,.046,accent,-.39);
-      round(suit,0,-.272,.252,.046,.173,.025,.015,0xffd79a);
+      const boot=new T.Group();boot.position.set(-.33,-.16,-.12);boot.rotation.set(0,.4,.35);suit.add(boot);
+      round(boot,0,0,0,.10,.11,.24,.04,0xffcf3d,'metal');
+      round(boot,0,-.06,-.02,.105,.03,.26,.012,0x2b2b38);
+      for(let i=0;i<3;i++)box(boot,0,.055,-.06+i*.05,.08,.012,.012,0xffffff,'light');
+      for(let i=0;i<4;i++)ell(boot,(i%2?.03:-.03),-.085,-.08+i*.05,.014,.014,.014,0xdfe4ef,'metal');
+      stripe(accent,.04);
       break;
     }
-    case 6:{
-      sidepart(hair,'comb');
-      for(const side of [-1,1]){
-        gem(head,side*.249,.133,.068,.073,.153,.149,0xa3a2a0,side*.12);
-
-      }
-
-      const cup=pipe(suit,.295,-.206,.022,.063,.091,0xffe0b6);
-      cup.rotation.z=-.24;
-      pipe(suit,.291,-.160,.022,.049,.010,0x56403b);
+    case 6:{ // La Cumbiera Turbo · micrófono con brillos
+      longHair(hair,1.0);
+      for(const side of [-1,1])gem(head,side*.235,.20,.02,.07,.05,.12,0xffffff,side*.3);
+      const mic=new T.Group();mic.position.set(.30,-.13,-.16);mic.rotation.set(.45,0,-.25);suit.add(mic);
+      pipe(mic,0,-.10,0,.03,.22,0xff9be0,'y','metal');
+      ell(mic,0,.06,0,.075,.075,.075,0xd9dde6,'metal');
+      for(let i=0;i<6;i++){const a=i*Math.PI/3;ell(mic,Math.cos(a)*.072,.06+Math.sin(a)*.03,Math.sin(a)*.072,.016,.016,.016,[0xffffff,0xff9be0,0x9bf7ff][i%3],'light');}
+      for(let i=0;i<5;i++)gem(suit,(i-2)*.07,-.32+(i%2)*.04,-.25,.018,.018,.012,0xffffff);
       break;
     }
-    case 7:{
+    case 7:{ // El Streamer Gritón · auriculares gigantes con luces
       sidepart(hair,'upsweep');
-      pipe(suit,.295,-.244,-.026,.064,.130,0xb37847);
-      pipe(suit,.295,-.173,-.026,.065,.023,0xead4a9,'y','metal');
-      const straw=pipe(suit,.304,-.113,-.018,.012,.108,0x9ee8eb);
-      straw.rotation.z=-.20;
-      break;
-    }
-    case 8:{
-      racingVisor(0x345978,0x6be3d5,true);
-      spectacles(0xe7b575,0x535a77);
-      round(suit,.20,-.258,.229,.108,.144,.034,.024,0x24294e);
-      round(suit,.20,-.259,.251,.083,.101,.008,.01,0x8cf5cd,'light');
-      break;
-    }
-    case 9:{
-      racingVisor(0x2c456d,0x539adc);
-      spectacles(0x826de2,0x312541);
+      curve(head,[[-.33,.08,.03],[-.29,.34,.03],[0,.47,.05],[.29,.34,.03],[.33,.08,.03]],.040,0x1f2433);
       for(const side of [-1,1]){
-        pipe(head,side*.311,.093,.024,.107,.094,accent,'x','metal');
-        pipe(head,side*.357,.093,.024,.065,.030,0xffce70,'x','light');
+        pipe(head,side*.34,.07,.03,.15,.12,0x1f2433,'x');
+        pipe(head,side*.41,.07,.03,.11,.02,0x57f2c4,'x','light');
+        ell(head,side*.42,.07,.03,.04,.04,.04,0xff4fd8,'light');
       }
-      curve(head,[[-.315,.098,.024],[-.276,.312,.03],[0,.428,.05],[.276,.312,.03],[.315,.098,.024]],.033,0x36314f);
-      for(let i=0;i<3;i++)box(suit,(i-1)*.080,-.315,.265,.060,.047,.031,[0xfcb857,0xff7197,0x69e3f3][i],'light');
-
+      const boom=curve(head,[[-.36,.0,-.02],[-.30,-.13,-.16],[-.14,-.15,-.26]],.012,0x1f2433);
+      ell(head,-.13,-.15,-.27,.03,.025,.025,0x57f2c4,'light');
       break;
     }
-    case 10:{
-      gem(head,0,.220,.050,.304,.160,.233,hair);
-      for(let j=0;j<5;j++){
-        const t=(j-2)*.115;
-        curve(head,[[t,.228,-.151],[t,.353,.02],[t+.03,.295,.223],[t+.045,.088,.295]],.025,hair);
+    case 8:{ // O Mágico do Drible · cresta teñida de colores
+      gem(head,0,.205,.06,width*1.0,.16,.235,0x1f1a20);
+      const colors=[0xff4f6d,0xffa24a,0xffe14a,0x4ff0a0,0x4fc4ff,0xb27bff];
+      for(let i=0;i<6;i++){
+        const z=-.17+i*.075;
+        gem(head,0,.34+Math.sin(i/5*Math.PI)*.07,z,.052,.13,.05,colors[i],-.35+i*.12);
       }
-      for(const side of [-1,1]){
-        curve(head,[[side*.145,.207,.227],[side*.233,.109,.270],[side*.294,-.053,.230]],.024,hair);
-        gem(head,side*.294,-.047,.230,.036,.025,.036,accent);
-      }
-      stripe(0xe4ddff,.40);
-      break;
-    }
-    case 11:{
-      gem(head,0,.232,.059,.321,.178,.253,hair);
-      gem(head,-.091,.306,-.099,.214,.106,.175,0xf1bf60,.36);
-      for(const side of [-1,1]){
-        gem(head,side*.241,.089,.075,.101,.221,.160,hair,side*.17);
-        gem(head,side*.206,-.071,.151,.126,.164,.174,hair,-side*.36);
-        gem(head,side*.186,-.168,.133,.108,.086,.141,0xffcb73,side*.35);
-        gem(head,side*.301,-.075,-.091,.030,.044,.025,accent);
-      }
-      stripe(0xffd97f,.15);
-      break;
-    }
-    case 12:{
-      sidepart(hair,'crest');
-
-
-      const prop=new T.Group();prop.position.set(.273,-.311,.222);prop.rotation.z=-.35;suit.add(prop);
-      gem(prop,0,.03,0,.060,.120,.059,accent);
-      round(prop,0,-.031,.044,.089,.031,.034,.016,0x6ddadf);
-      gem(prop,0,-.088,0,.043,.053,.040,0xffb769);
-      break;
-    }
-    case 13:{
-
-      pipe(head,0,.255,.057,.262,.199,0x38a9ab);
-      gem(head,0,.187,.046,.375,.033,.302,0xd57185);
-      round(head,0,.234,-.198,.235,.098,.035,.021,0xfacb7a);
-      for(let j=0;j<5;j++){
-        const az=j*Math.PI*.4;
-        gem(head,.258*Math.sin(az),.25,.057+.258*Math.cos(az),.054,.047,.038,[0xffbe76,0x88ecba,0xeadcff,0xf498b3,0xa2dcfa][j]);
-      }
-      spectacles(0xffecd2,0x423849);
-      stripe(0x65d2bc,.28);
-      break;
-    }
-    case 14:{
-      gem(head,0,.216,.063,width*1.06,.203,.238,hair);
-      for(const side of [-1,1]){
-        gem(head,side*.197,.224,-.066,.169,.103,.144,hair,-side*.27);
-        gem(head,side*.276,.057,.039,.053,.151,.135,hair,-side*.06);
-      }
-      for(const [i,color] of [0xe38a59,0x70bbba,0xf8c17e].entries()){
-        round(suit,0,-.300-i*.043,.252,.402,.029,.019,.01,color);
-      }
-
-      break;
-    }
-    case 15:{
-      sidepart(hair,'silver');
       stripe(accent,.12);
       break;
     }
-    case 16:{
-      // A racing beanie with padded ear guards reads clearly from behind.
-      gem(head,0,.261,.044,.327,.199,.271,0x49668d);
-      gem(head,0,.177,-.166,.321,.081,.151,0x95cdd2);
-      gem(head,0,.459,.049,.084,.067,.076,0x8fddd9);
-      for(const side of [-1,1])gem(head,side*.285,.058,.090,.079,.160,.137,0x597a9a,side*.17);
-
-      break;
-    }
-    case 17:{
-      for(const side of [-1,1])gem(head,side*.255,.120,.063,.063,.115,.153,hair);
-      const green=0x4f8564;
-      gem(head,0,.265,.091,.327,.165,.260,green);
-      gem(head,-.012,.223,-.033,.335,.055,.217,0xbdc481,.14);
-      for(const side of [-1,1]){
-        const shape=[[0,-.061],[side*.083,-.082],[side*.161,-.092],[side*.199,-.061]];
-        curve(head,shape.map(([xx,yy])=>[xx,yy,surface(xx,yy)-.018]),.021,hair);
+    case 9:{ // A Rainha do Baile · abanico de luces
+      gem(head,0,.24,.06,.33,.19,.26,hair);
+      for(let i=0;i<14;i++){
+        const a=i/14*Math.PI*2;
+        gem(head,Math.cos(a)*.30,.18+Math.sin(a)*.18,.10+Math.abs(Math.sin(a))*.05,.08,.08,.08,hair);
       }
-      stripe(0xffd392,.06);
+      gem(head,0,.39,.08,.17,.11,.16,hair);
+      const fan=new T.Group();fan.position.set(.32,-.06,-.10);fan.rotation.set(-.3,-.4,-.3);suit.add(fan);
+      const lights=[0xff5fa2,0x5ff0ff,0xffe14a,0x9b7bff,0x4ff0a0];
+      for(let i=0;i<9;i++){
+        const a=-1.0+i*.25;
+        const rib=box(fan,Math.sin(a)*.11,Math.cos(a)*.11,0,.03,.22,.008,lights[i%5],'light');
+        rib.rotation.z=-a;
+      }
+      pipe(fan,0,-.02,0,.03,.03,0xffffff,'z','metal');
+      for(const side of [-1,1])gem(head,side*.30,-.03,-.03,.028,.028,.028,0x5ff0ff);
       break;
     }
-    case 18:{
-      gem(head,0,.244,.072,width*1.04,.163,.234,hair);
-      gem(head,-.097,.303,-.067,.236,.105,.174,hair,-.28);
-      gem(head,.101,.350,-.080,.178,.096,.178,hair,.59);
-      gem(head,.211,.391,-.088,.097,.070,.132,0xffd18f,.67);
-      gem(head,-.260,.126,.070,.072,.117,.143,hair,-.12);
-      gem(suit,.253,-.174,.184,.085,.084,.078,0xffca61);
-      gem(suit,.258,-.104,.183,.055,.056,.053,0xffd879);
-      gem(suit,.260,-.104,.230,.044,.024,.052,0xff8b54);
-
+    case 10:{ // O Narrador do Gol · micrófono antiguo
+      sidepart(hair,'silver');spectacles(0x3a3340,0x9fc6d8);
+      const mic=new T.Group();mic.position.set(.30,-.10,-.17);mic.rotation.set(.3,0,-.2);suit.add(mic);
+      pipe(mic,0,-.12,0,.025,.20,0x3a3340,'y','metal');
+      round(mic,0,.06,0,.13,.17,.09,.04,0xd9dde6,'metal');
+      for(let i=0;i<4;i++)box(mic,0,.0+i*.04,-.047,.10,.01,.006,0x5a5f74);
+      pipe(mic,0,.06,0,.075,.12,0xffe07a,'z','metal');
+      round(suit,0,-.272,-.25,.18,.05,.02,.015,0xffe07a);
       break;
     }
-    case 19:{
-      gem(head,0,.239,.035,.304,.132,.227,hair);
-      for(const [i,d] of [-.17,-.06,.068,.177].entries())gem(head,d,.305-(i%2)*.010,-.074,.083,.066,.163,hair,.17);
-      gem(head,0,.195,.039,.318,.041,.245,0x5595e6);
-      gem(head,.252,.153,.238,.069,.027,.101,accent,.31);
-      gem(suit,0,-.279,.198,.183,.159,.089,0x57b994);
-      for(const side of [-1,1])gem(suit,side*.080,-.269,.265,.072,.071,.023,0x93dba3,side*.31);
-
+    case 11:{ // O Rei do Churrasco · pinza gigante
+      sidepart(hair,'comb');
+      round(suit,0,-.34,-.235,.34,.26,.02,.02,0xf4e1c1);
+      round(suit,0,-.19,-.24,.18,.03,.015,.01,0xf4e1c1);
+      const tong=new T.Group();tong.position.set(.34,-.12,-.10);tong.rotation.set(.2,0,-.5);suit.add(tong);
+      for(const side of [-1,1]){
+        const arm=box(tong,side*.025,.05,0,.022,.36,.022,0xd9dde6,'metal');arm.rotation.z=side*.08;
+        box(tong,side*.04,.24,0,.04,.05,.04,0xd9dde6,'metal');
+      }
+      round(tong,0,-.16,0,.07,.12,.05,.02,0x6b3a24);
+      ell(tong,0,.30,0,.07,.04,.035,0xa8452f);
+      break;
+    }
+    case 12:{ // El Comediante Chilango · sombrero enorme
+      gem(head,0,.205,.06,width*1.0,.16,.235,hair);mustache(hair);
+      pipe(head,0,.33,.06,.21,.20,0xe8c77a);
+      ell(head,0,.43,.06,.21,.05,.21,0xe8c77a);
+      pipe(head,0,.25,.06,.60,.035,0xe2bd6e);
+      ell(head,0,.27,.06,.60,.05,.60,0xe2bd6e);
+      pipe(head,0,.27,.06,.215,.04,0xc8402f);
+      for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ell(head,Math.cos(a)*.52,.29,.06+Math.sin(a)*.52,.03,.02,.03,0xc8402f);}
+      break;
+    }
+    case 13:{ // El Compa Tumbado · cadena de oro con forma de guitarra
+      gem(head,0,.25,.04,.34,.17,.27,0x151515);
+      const peak=gem(head,.12,.23,-.24,.24,.03,.17,0x151515,.0);peak.rotation.y=.6;
+      gem(head,0,.34,.04,.06,.03,.06,0xffcc4d);
+      for(let i=0;i<9;i++){const a=Math.PI*(.15+i*.0875);ell(suit,Math.cos(a)*.17,-.20-Math.sin(a)*.10,-.215-Math.sin(a)*.04,.018,.018,.018,0xffcc4d,'metal');}
+      const g=new T.Group();g.position.set(0,-.36,-.265);g.rotation.z=.4;suit.add(g);
+      ell(g,0,-.03,0,.055,.06,.015,0xffcc4d,'metal');ell(g,0,.03,0,.04,.045,.015,0xffcc4d,'metal');
+      box(g,0,.10,0,.016,.11,.012,0xffcc4d,'metal');
+      for(const side of [-1,1])gem(head,side*.29,-.01,-.03,.024,.024,.024,0xffffff);
+      break;
+    }
+    case 14:{ // Doña Receta · cuchara de madera gigante
+      gem(head,0,.232,.059,.321,.178,.253,hair);
+      gem(head,0,.36,.18,.13,.12,.12,hair);
+      wireGlasses(pilot.glasses??0x6b4a3a);
+      round(suit,0,-.34,-.235,.32,.24,.02,.02,0xfff1c9);
+      for(let i=0;i<4;i++)ell(suit,(i-1.5)*.08,-.40,-.248,.02,.02,.006,0xe0703a);
+      const spoon=new T.Group();spoon.position.set(.33,-.06,-.10);spoon.rotation.set(.1,0,-.35);suit.add(spoon);
+      pipe(spoon,0,-.08,0,.022,.40,0xc28a55);
+      ell(spoon,0,.17,0,.075,.11,.025,0xc28a55);
+      ell(spoon,0,.17,-.012,.055,.085,.012,0xa86e3e);
+      break;
+    }
+    case 15:{ // El Luchador Influencer · máscara brillante
+      gem(head,0,.12,.03,.335,.335,.29,0x2b1f6e);
+      for(const side of [-1,1]){
+        const ex=side*xEye*1.05, front=surface(ex,yEye)-.012;
+        const ring=gem(head,ex,yEye,front,.095,.070,.012,0xffd23a,side*.35);
+        curve(head,[[side*.05,.30,-.20],[side*.17,.36,-.10],[side*.24,.30,.02]],.022,0xff4f6d);
+      }
+      curve(head,[[0,.40,-.15],[0,.45,.05],[0,.38,.25]],.03,0xffd23a);
+      gem(head,0,-.12,-.26,.07,.03,.02,0xffd23a);
+      round(suit,0,-.30,-.25,.22,.10,.02,.02,0xffd23a,'metal');
+      break;
+    }
+    case 16:{ // El Magnate del Muro · corbata larguísima
+      for(const side of [-1,1])gem(head,side*.255,.120,.063,.063,.125,.153,hair);
+      gem(head,0,.17,.22,.25,.10,.08,hair);
+      round(suit,0,-.20,-.225,.11,.06,.04,.02,0xffffff);
+      ell(suit,0,-.235,-.245,.035,.03,.02,0xd8282f);
+      const tie=new T.Group();tie.position.set(0,-.25,-.25);suit.add(tie);
+      const knotless=[[0,0,0],[.01,-.11,-.01],[.03,-.22,-.03],[.05,-.32,-.05]];
+      for(const [i,[tx,ty,tz]] of knotless.entries()){
+        const s=box(tie,tx,ty-.05,tz,.08+i*.012,.13,.014,0xd8282f);s.rotation.x=-.2-i*.04;
+      }
+      const tip=box(tie,.055,-.42,-.06,.08,.08,.014,0xd8282f);tip.rotation.z=Math.PI/4;
+      gem(suit,-.15,-.27,-.24,.03,.035,.008,0xfdf7e6);
+      break;
+    }
+    case 17:{ // El Cohetero · cohete de bolsillo
+      sidepart(hair,'part');
+      const r=new T.Group();r.position.set(-.18,-.24,-.26);r.rotation.z=-.15;suit.add(r);
+      box(suit,-.18,-.31,-.25,.13,.11,.02,0x2a2a33);
+      pipe(r,0,.07,0,.035,.16,0xd9dde6,'y','metal');
+      ell(r,0,.17,0,.035,.05,.035,0xd9dde6,'metal');
+      ell(r,0,.17,-.03,.016,.016,.008,0x6be3ff,'light');
+      for(const side of [-1,1]){const f=box(r,side*.04,.01,0,.03,.05,.008,0xff5a4a);f.rotation.z=side*.4;}
+      ell(r,0,-.03,0,.025,.04,.025,0xffb347,'light');
+      break;
+    }
+    case 18:{ // El Youtuber Regalón · lluvia de billetes de juguete
+      gem(head,0,.20,.06,width*1.0,.15,.23,hair);
+      for(const [i,d] of [-.15,-.05,.05,.15].entries())gem(head,d,.30-(i%2)*.01,-.06,.08,.06,.15,hair,.15);
+      const bills=[[.34,.02,-.16,.5],[.38,-.16,-.06,-.4],[-.36,-.04,-.14,.9],[-.32,.18,-.02,-.7],[.26,.26,-.18,.2],[-.24,-.22,-.22,1.2],[.0,.36,.06,-.3],[.12,-.40,-.30,.7]];
+      for(const [bx,by,bz,a] of bills){
+        const b=box(suit,bx,by,bz,.20,.10,.008,0x7dff8a,'light');b.rotation.set(a*.6,a,a*.4);
+        const mark=ell(suit,bx,by,bz,.03,.03,.006,0x2a6cf0);mark.rotation.set(a*.6,a,a*.4);
+      }
+      break;
+    }
+    case 19:{ // La Popstar del Despecho · guitarra con corazón roto
+      longHair(hair,1.1);
+      gem(head,0,.33,.06,.17,.05,.18,0xff7ab8);
+      const g=new T.Group();g.position.set(0,-.33,-.27);g.rotation.z=-.65;suit.add(g);
+      ell(g,0,-.05,0,.14,.13,.04,0xff7ab8,'metal');ell(g,0,.09,0,.11,.10,.04,0xff7ab8,'metal');
+      pipe(g,0,.0,-.04,.04,.01,0x2b2444,'z');
+      box(g,0,.30,0,.04,.32,.03,0x4a2a3a);
+      box(g,0,.48,0,.07,.08,.035,0x4a2a3a);
+      const h1=box(g,-.035,-.05,-.045,.06,.09,.01,0xd8282f,'light');h1.rotation.z=.5;
+      const h2=box(g,.035,-.05,-.045,.06,.09,.01,0xd8282f,'light');h2.rotation.z=-.5;h2.position.x+=.015;
       break;
     }
   }

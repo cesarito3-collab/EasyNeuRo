@@ -7,7 +7,7 @@ const DISTRICTS = [
   {name:'Canal Industrial', zone:'Operativo selfie', fog:0x153957, sky:0x0b192e, wall:[0x235377,0x296674,0x3e3a72], lit:0xffaa76, edge:0x71f2c8, cargo:0x375d69},
   {name:'Autódromo del Rebusque', zone:'Feria a cielo abierto', fog:0xb2eaf6, sky:0x75d9f2, daylight:true}
 ];
-const PILOT_SHOTS=[['Bobina Saltarina', 'BOB', 16749648], ['Gambeta de Goma', 'GOL', 6344703], ['Copa con Resorte', 'COPA', 16765281], ['Tijera de Cartón', 'TIC', 11367935], ['Sello Bordado', 'BORD', 14855016], ['Saludo de Bolsillo', 'HOLA', 10012666], ['Espresso Espumoso', 'CAFÉ', 12814175], ['Hielo de Tereré', 'HIELO', 7990740], ['Paquete Sin Señal', 'OFF', 7714559], ['Bombo de Bolsillo', 'PUM', 14984437], ['Trenza Relámpago', 'ZAS', 16500845], ['Púa de Estribillo', 'BIS', 16751816], ['Tuerca Orbital', 'ORB', 14597762], ['Eco Tropical', 'ECO', 5629358], ['Ovillo Mensajero', 'HILO', 16098403], ['Megáfono de Goma', 'VOZ', 13292692], ['Cubito de Té', 'TÉ', 10996221], ['Manivela de Espuma', 'GIRA', 15442030], ['Patito a Presión', 'CUAC', 16766259], ['Caparazón de Utilería', 'PLAK', 10607485]];
+const PILOT_SHOTS=[['Selfie Rebotadora', 'LIVE', 16736162], ['Sombrero Bumerán', 'PIRI', 15258778], ['Cubito de Tereré', 'HIELO', 7990752], ['Nota de Arpa', 'POLKA', 16770728], ['Billete Recortado', 'AJUSTE', 15779402], ['Pelota Zurda', 'CAÑO', 16766826], ['Palma Sonora', 'PALMAS', 16751584], ['Emoji Gritón', 'CHAT', 5763780], ['Jueguito de Goma', 'DRIBLE', 16764733], ['Destello de Baile', 'BAILE', 6287615], ['Grito de Gol', 'GOOL', 16769146], ['Chorizo Volador', 'BRASA', 16742986], ['Chiste Rápido', 'JAJA', 16739162], ['Nota Tumbada', 'COMPA', 16763981], ['Frijol Saltarín', 'SAZÓN', 14708794], ['Máscara Bumerán', 'LLAVE', 16765498], ['Ladrillo de Goma', 'MURO', 14166063], ['Mini Cohete', 'LANZA', 14278118], ['Billete de Juguete', 'REGALO', 8257418], ['Corazón Partido', 'PENA', 16743096]];
 const TRACK_LANE=3.55, WORLD_SCALE=.043, ROW_LENGTH=30;
 const railScene=buildRailScene();
 
@@ -116,6 +116,8 @@ function simulateRail(dt){
     g.hearts--;g.flash=1.25;g.burst=0;g.slide=0;
     railScene?.spark(0,p.lane,g.x,0xff6b79,18);beep(150,50,.22,'triangle');
     if(g.hearts<=0){finish(false);return;}
+    g.news=golpeDe(g.pilot);g.headline=2.2;
+    if(!muted)playVoice(g.pilot,3);
   }
   for(const sign of g.signs){
     if(!sign.seen&&g.x>sign.x-170){

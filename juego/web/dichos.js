@@ -1,31 +1,61 @@
 'use strict';
 
-// Dichos propios de cada piloto (mismo orden que RUNNERS en faces.js).
-// gana: al terminar el tramo · pierde: al quedarse sin vidas
+// Dichos inventados de cada piloto (mismo orden que RUNNERS en faces.js).
+// Ninguno es una frase real de una persona ni una letra de canción.
+// golpe: cuando le pega un obstáculo · gana: al terminar el tramo · pierde: sin vidas
 const DICHOS = [
-  {gana:['¡Sobró un tornillo y igual ganamos!','Esto lo arreglé con alambre y fe.'], pierde:['Ese ruido no estaba en el manual.','Tranquilos, era una prueba de motor.']},
-  {gana:['Un caño al cono y a la meta.','La gambeta no se entrena, se respira.'], pierde:['¿Penal? Eso fue penal.','Me hicieron falta y el árbitro era un bache.']},
-  {gana:['¡Salto de festejo homologado!','Brinqué tanto que me cobraron peaje aéreo.'], pierde:['Salté justo cuando no había que saltar.','El suelo se movió, lo juro.']},
-  {gana:['La melena llegó primero. Yo un rato después.','Peinado aerodinámico, resultado histórico.'], pierde:['El viento me despeinó la estrategia.','Me tapó el flequillo justo en la curva.']},
-  {gana:['Bendito sea el carril de la izquierda.','Recé en cada curva y funcionó.'], pierde:['Fue una prueba de humildad.','Perdono al cono. Al bache, todavía no.']},
-  {gana:['Saludo al público, al cono y a la meta.','Gané y saludé a todos. A todos.'], pierde:['Estaba saludando y se me pasó la curva.','Saludé tanto que me olvidé del volante.']},
-  {gana:['Espresso doble, victoria doble.','Con cafeína hasta las curvas se enderezan.'], pierde:['Sin café no hay reflejos.','Pedí descafeinado por error.']},
-  {gana:['Una cebada más y bajo el récord.','Tereré frío, motor caliente.'], pierde:['Se me terminó el hielo.','Paré a cebar y me pasaron todos.']},
-  {gana:['Ya lo publiqué antes de llegar.','Victoria en vivo, con filtro y todo.'], pierde:['Se cayó la señal y el kart también.','Estaba en modo avión. Literal.']},
-  {gana:['¡Remix de victoria en la meta!','Este bache va directo a mi próximo tema.'], pierde:['Se me cortó la base.','El bajo vibró más que la suspensión.']},
-  {gana:['Arranqué por la banda y nadie me vio.','Trenzas al viento, rivales al espejo.'], pierde:['Me cerraron la banda.','Pedí el pase y no llegó.']},
-  {gana:['¡Estribillo final y confeti!','Esta vuelta merece bis.'], pierde:['Desafiné en la última curva.','Me tapó la purpurina.']},
-  {gana:['Primero la meta, después la órbita.','Un pequeño paso para el kart, un gran paso para el estacionamiento.'], pierde:['Abortamos el despegue.','Error de cálculo: la Tierra estaba ahí.']},
-  {gana:['¡Y narro mi propio adelantamiento!','Micrófono abierto: ganó el conejo.'], pierde:['Se me acoplaron los parlantes.','Narré tan rápido que me pasé la meta.']},
-  {gana:['Mensaje entregado, meta avisada.','Crucé de punta a punta sin escala.'], pierde:['El mensaje llegó, yo no.','Me desvié por un atajo que era un desvío.']},
-  {gana:['Discurso de victoria: punto uno, gané.','Prometí ganar y por una vez se cumplió.'], pierde:['Fue culpa de la gestión anterior.','Las rectas estaban mal diseñadas desde antes.']},
-  {gana:['El hielo es mi aliado.','Llegué frío, calculador y con abrigo.'], pierde:['Se me congeló el volante.','Patiné en mi propia escarcha.']},
-  {gana:['El bigote hace de alerón, lo dije.','Arranque a manivela, llegada a lo grande.'], pierde:['Se trabó la manivela.','El bigote pidió entrar a boxes.']},
-  {gana:['El patito copiloto también festeja.','Viento de frente, peinado intacto.'], pierde:['El patito me distrajo.','Ese viento estaba en mi contra, tremendamente en contra.']},
-  {gana:['Caparazón aerodinámico confirmado.','Lento de nombre, rápido de hecho.'], pierde:['Se me abrió la valija en la curva.','Me escondí en el caparazón un segundo de más.']}
+  {golpe:['¡Ndeee, me arruinaste el filtro!','¡Esto va directo a la story!','¡Ay, se me cayó el celu!'], gana:['Esto va a la story.','Ya soy tendencia, che.'], pierde:['Mañana hago descargo.','Corten la transmisión, por favor.']},
+  {golpe:['¡Anotá la patente de ese bache!','¡Ese pozo no estaba en mi campo!','¡Que alguien llame a mi gente!'], gana:['Todo se arregla con un llamadito.','La pista ya es mía, igual que el galpón.'], pierde:['Esto lo arreglo en la oficina.','Mañana compro otra pista.']},
+  {golpe:['¡Se me volcó el yuyo, che!','¡Mi guampa, no!','¡Pará que se me sale el hielo!'], gana:['Frío por dentro, campeón por fuera.','Una cebada más y bajo el récord.'], pierde:['Me faltó hielo.','Paré a cebar y me pasaron todos.']},
+  {golpe:['¡Me desafinaste el arpa!','¡Ay, mi peinado de gala!','¡Eso no estaba en el compás!'], gana:['¡Otra, otra!','Que suene el arpa, que gané.'], pierde:['Hoy no era mi compás.','Se me cortó una cuerda.']},
+  {golpe:['¡Esto es culpa del déficit!','¡Ese bache no figura en la planilla!','¡No me toquen la calculadora!'], gana:['Les dije que los números cerraban.','Ajuste hecho, récord bajado.'], pierde:['Recálculo y vuelvo.','La planilla tenía un error de tipeo.']},
+  {golpe:['¡Fue falta, réferi, mirá el VAR!','¡Me cortaron el pase!','¡Ese cono me marcó de atrás!'], gana:['La zurda no se explica.','Un caño al cono y a la meta.'], pierde:['Me marcaron entre tres.','No me la pasaron nunca.']},
+  {golpe:['¡Se me cortó el autotune!','¡Uy, me fui de tono!','¡Mi micrófono con brillitos!'], gana:['¡Arriba las palmas!','Esta vuelta pide bis.'], pierde:['Me fui de tono.','Se cortó la música, se cortó la carrera.']},
+  {golpe:['¡Chat, chat, me chocaron!','¡Clipeen eso, clipeen eso!','¡Me laggeó la pista!'], gana:['Clip para la historia.','¡Chat, ganamos, ganamos!'], pierde:['Se me laggeó la vida.','Corto el directo, vuelvo en cinco.']},
+  {golpe:['¡Ai, ai, simulei não!','¡Pênalti, juiz!','¡Minha crista, não!'], gana:['Drible e alegria.','Mais um drible pra coleção.'], pierde:['Faltou samba.','Hoje a bola não quis.']},
+  {golpe:['¡Quebrou meu passinho!','¡Ai, meu leque de luz!','¡Perdi o compasso!'], gana:['Rebola e vence.','O baile é meu.'], pierde:['Perdi o ritmo.','Acabou a música cedo.']},
+  {golpe:['¡Bateeeeu!','¡Que pancada, minha gente!','¡Olha o susto na transmissão!'], gana:['¡Golaaaço de kart!','Que corrida, que corrida!'], pierde:['Fim de transmissão.','E o narrador fica sem voz.']},
+  {golpe:['¡Queimou minha picanha!','¡Caiu o carvão!','¡Ai, minha pinça!'], gana:['Carne no ponto, vitória no ponto.','Churrasco liberado pra todo mundo.'], pierde:['Passou do ponto.','Esqueci a carne no fogo.']},
+  {golpe:['¡No manches, qué trancazo!','¡Ay, mi sombrero!','¡Ese bache tiene mala leche!'], gana:['¡Ya ni la amuelas, gané!','Y el chiste final: llegué primero.'], pierde:['Me quedé sin chiste.','Este no da risa, carnal.']},
+  {golpe:['¡Ay, mi compa, se me cayó la gorra!','¡Cuidado con la cadena!','¡Así no, viejón!'], gana:['Pura vida tumbada.','Tranquilo y en primer lugar.'], pierde:['Me ganó el requinto.','Se desafinó la troca.']},
+  {golpe:['¡Mijo, me volcaste el mole!','¡Ay, mi cuchara!','¡Con cuidado, que traigo la olla!'], gana:['Así se cocina una carrera.','A comer, que ganó la abuela.'], pierde:['Se me quemaron los frijoles.','Faltó sazón en la última curva.']},
+  {golpe:['¡Esto no estaba en el guion!','¡Golpe bajo, golpe bajo!','¡Réferi, cuente lento!'], gana:['¡Llave final!','La máscara gana otra vez.'], pierde:['Me hicieron rendir.','Pido revancha en la próxima función.']},
+  {golpe:['¡Exijo un recuento!','¡Ese bache es una vergüenza!','¡Mis abogados van a hablar!'], gana:['La mejor victoria de la historia, créanme.','Gané por muchísimo. Muchísimo.'], pierde:['Fue un fraude de baches.','Nadie corre mejor que yo, nadie.']},
+  {golpe:['¡Era una prueba controlada!','¡Todo según el plan, más o menos!','¡Anotá eso como dato útil!'], gana:['Próxima parada: Marte.','Despegue perfecto.'], pierde:['Explosión programada.','Desarmado rápido no planificado.']},
+  {golpe:['¡Ese golpe vale un millón!','¡Llueven billetes!','¡Esto lo subo con título en mayúsculas!'], gana:['¡Ganador se lleva todo!','Desafío superado, regalo para todos.'], pierde:['Desafío fallido, suscríbanse igual.','Último en llegar paga la cuenta.']},
+  {golpe:['¡Esto va a mi próxima canción!','¡Me rompiste el corazón y el kart!','¡Ay, mi guitarra!'], gana:['Factura de despecho cobrada.','Primer lugar y nuevo disco.'], pierde:['Me rompieron el corazón y el kart.','Esta derrota tiene canción.']}
 ];
 
 function dichoDe(piloto, gano){
   const lista=(DICHOS[piloto]||DICHOS[0])[gano?'gana':'pierde'];
   return lista[Math.floor(Math.random()*lista.length)];
+}
+
+function golpeDe(piloto){
+  const lista=(DICHOS[piloto]||DICHOS[0]).golpe;
+  return lista[Math.floor(Math.random()*lista.length)];
+}
+
+// Voz del piloto: la voz del sistema lee el dicho, con un tono propio para cada uno.
+// Si el dispositivo no tiene voces, el dicho igual aparece escrito en pantalla.
+let vozActiva=null;
+function decirDicho(piloto, texto){
+  const synth=window.speechSynthesis;
+  if(!synth||typeof SpeechSynthesisUtterance==='undefined'||!texto)return;
+  const p=RUNNERS[piloto]||RUNNERS[0];
+  try{
+    synth.cancel();
+    const u=new SpeechSynthesisUtterance(texto.replace(/[¡!¿?]/g,''));
+    u.lang=p.lang==='pt'?'pt-BR':'es-419';
+    const voces=synth.getVoices(), base=p.lang==='pt'?'pt':'es';
+    const voz=voces.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base));
+    if(voz)u.voice=voz;
+    u.pitch=Math.max(.4,Math.min(1.9,(p.fem?1.35:.85)+((piloto*37)%9-4)*.06));
+    u.rate=1.08;u.volume=.85;
+    vozActiva=u;synth.speak(u);
+  }catch(e){}
+}
+function callarDicho(){
+  try{window.speechSynthesis?.cancel();}catch(e){}
+  vozActiva=null;
 }

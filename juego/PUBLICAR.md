@@ -120,7 +120,8 @@ Mac con chip Apple y probala antes de anunciarlo.
 
 ## 8. Riesgos que siguen abiertos (leelos)
 
-* **Caricaturas.** Sin las fotos, los pilotos son personajes de ficción. Pero varios apodos y rasgos apuntan claramente a figuras reales («Don Jopo Pato», «Bigote Manivela», «Fraile Rodante»). La sátira suele tolerarse, pero un revisor puede rechazar igual por **suplantación** o **contenido político**, sobre todo en Apple. Si eso pasa, la salida rápida es cambiar 3 o 4 apodos y peinados.
+* **Personajes al límite.** Los 20 pilotos son arquetipos inventados con un solo rasgo que recuerda a un tipo de famoso (lista en `personajes-propuesta.md`). No hay nombres, caras, frases reales, camisetas con número ni escudos. Aun así, los más políticos («El Magnate del Muro», «El Profe del Ajuste», «El Patrón del Galpón») pueden hacer que un revisor rechace por **contenido político** o **suplantación**, sobre todo en Apple. Si pasa, la salida rápida es cambiarles el nombre y el rasgo.
+* **Frases y voces.** Las frases de golpe, victoria y derrota están en `web/dichos.js` y son inventadas. La voz la pone la síntesis de voz del dispositivo, así que suena distinta en cada teléfono y puede no sonar si el teléfono no tiene voces en español o portugués.
 * **Ficha de la tienda.** No uses nombres reales ni fotos de personas en el título, la descripción, las capturas ni las palabras clave. Ese sí es motivo de rechazo seguro.
 * **Versión portátil.** `JUEGO.html` y `RALLY-PORTATIL.html` de tu PC **siguen teniendo las caras fotográficas**. No las subas a ninguna tienda ni las publiques.
 * **Medición.** El juego todavía no mide cuántos reintentan, cuántos comparten ni cuántos destinatarios juegan. Sin eso no vas a saber si es viral. Es lo próximo que agregaría (Firebase Analytics, gratis).

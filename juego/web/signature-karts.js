@@ -1,26 +1,26 @@
 'use strict';
 
 const SIGNATURE_KARTS = [
-  {id:0, name:'Chispa del Taller', detail:'Alerón partido y bobinas a la vista.', chassis:0, colors:[0xff7849,0xffd975]},
-  {id:1, name:'Botín Fantasma', detail:'Punta de botín, cordones y tacos laterales.', chassis:0, colors:[0x2e85be,0xa2e9ff]},
-  {id:2, name:'Brinco de Honor', detail:'Suspensión de resortes y copa en el chasis.', chassis:1, colors:[0xa83968,0xf7c35d]},
-  {id:3, name:'Recortatiempos', detail:'Carro de taller con dos pinzas de caricatura.', chassis:2, colors:[0x7154ab,0xffbf51]},
-  {id:4, name:'Repuestario', detail:'Carro con arco de cobre y alforjas bordadas.', chassis:2, colors:[0xf2cc92,0xb45362]},
-  {id:5, name:'Saludos y Bujías', detail:'Descapotable ceremonial con mano en el respaldo.', chassis:0, colors:[0x4166a1,0x9ed4e5]},
-  {id:6, name:'Espresso Doble', detail:'Cafetera de caldera y dos escapes humeantes.', chassis:2, colors:[0x493943,0xd49167]},
-  {id:7, name:'Hielo en Pole', detail:'Triciclo con ruedas de hielo y una guampa.', chassis:1, colors:[0x289380,0xa2e2d8]},
-  {id:8, name:'Sin Señal', detail:'Planeador con antenas y alerones de píxel.', chassis:3, colors:[0x304985,0x78eaff]},
-  {id:9, name:'Mezcladora 120', detail:'Cabina de DJ con pads luminosos y parlantes.', chassis:2, colors:[0x62459d,0xe9a1f3]},
-  {id:10, name:'Trenza Veloz', detail:'Roadster de banda con tres cintas aerodinámicas.', chassis:0, colors:[0xf5be57,0x588ce1]},
-  {id:11, name:'Estribillo GT', detail:'Guitarra rodante con remolque de amplificador.', chassis:1, colors:[0xc05b91,0xffddb1]},
-  {id:12, name:'Chapa Orbital', detail:'Camioneta dorada de planos angulares, caja abierta y ruedas anchas.', chassis:2, colors:[0xcba46d,0x343b48]},
-  {id:13, name:'Caribe con Eco', detail:'Furgoneta de escenario con toldo y micrófono.', chassis:2, colors:[0x279f92,0xffa26c]},
-  {id:14, name:'Chaski de Relevo', detail:'Triciclo mensajero con alforjas tejidas.', chassis:1, colors:[0x965561,0xeca95c]},
-  {id:15, name:'Plata en Pista', detail:'Roadster cromado con megáfonos de tribuna.', chassis:0, colors:[0xa5afbc,0xa6c469]},
-  {id:16, name:'Bruma de Té', detail:'Trineo con flotadores largos y tetera.', chassis:3, colors:[0x60799d,0xddc2cc]},
-  {id:17, name:'Tuerca con Bigote', detail:'Grúa de taller con manivela y llave gigante.', chassis:2, colors:[0xd97d4b,0xe2d875]},
-  {id:18, name:'Cuacmóvil Dorado', detail:'Kiosco rodante con copiloto de goma.', chassis:0, colors:[0xe6a946,0x7da4cd]},
-  {id:19, name:'Caparazón de Boxes', detail:'Hoverkart con placas y patas estabilizadoras.', chassis:3, colors:[0x3a8c70,0xabd97f]}
+  {id:8, name:'Señal Dorada', detail:'Planeador con antenas y alerones de píxel.', chassis:3, colors:[0xe2559a,0xffd36b]},
+  {id:4, name:'Carro de Estancia', detail:'Carro con arco de cobre y alforjas bordadas.', chassis:2, colors:[0xf1ede2,0x3f6b4b]},
+  {id:7, name:'Hielo en Pole', detail:'Triciclo con ruedas de hielo y una guampa.', chassis:1, colors:[0x2f8f5b,0xbff3d8]},
+  {id:14, name:'Triciclo de Ñandutí', detail:'Triciclo con alforjas tejidas.', chassis:1, colors:[0xd23c52,0xffe6a8]},
+  {id:3, name:'Tijera del Ajuste', detail:'Carro de taller con dos pinzas de caricatura.', chassis:2, colors:[0x2b2b38,0xf0c64a]},
+  {id:1, name:'Botín de Oro', detail:'Punta de botín, cordones y tacos laterales.', chassis:0, colors:[0x3f8fd0,0xffd76a]},
+  {id:13, name:'Bailanta Rodante', detail:'Furgoneta de escenario con toldo y micrófono.', chassis:2, colors:[0x9b3fd4,0xff9be0]},
+  {id:9, name:'Consola 120', detail:'Cabina con pads luminosos y parlantes.', chassis:2, colors:[0x1f2433,0x57f2c4]},
+  {id:2, name:'Rebote de Crack', detail:'Suspensión de resortes y trofeo en el chasis.', chassis:1, colors:[0xffcf3d,0x1f9e6a]},
+  {id:10, name:'Cintas de Baile', detail:'Roadster con tres cintas que bailan en el aire.', chassis:0, colors:[0xff5fa2,0x5ff0ff]},
+  {id:15, name:'Tribuna en Pista', detail:'Roadster cromado con megáfonos de tribuna.', chassis:0, colors:[0x2d4f8a,0xffe07a]},
+  {id:6, name:'Parrilla Doble', detail:'Caldera humeante y dos escapes como chimenea.', chassis:2, colors:[0xb2352f,0xf4e1c1]},
+  {id:18, name:'Kiosco del Chiste', detail:'Kiosco rodante con copiloto de goma.', chassis:0, colors:[0xe9e1cf,0xc8402f]},
+  {id:5, name:'Troca Tumbada', detail:'Descapotable bajito con mano en el respaldo.', chassis:0, colors:[0x151515,0xffcc4d]},
+  {id:16, name:'Olla Voladora', detail:'Trineo con flotadores largos y una tetera.', chassis:3, colors:[0xe0703a,0xfff1c9]},
+  {id:17, name:'Llave Final', detail:'Grúa con manivela y una llave gigante.', chassis:2, colors:[0x2b1f6e,0xffd23a]},
+  {id:19, name:'Muro Flotante', detail:'Hoverkart con placas de muro y patas estabilizadoras.', chassis:3, colors:[0x24304f,0xd8282f]},
+  {id:12, name:'Chapa Orbital', detail:'Camioneta de planos angulares, caja abierta y ruedas anchas.', chassis:2, colors:[0x1c1c22,0xd9dde6]},
+  {id:0, name:'Regalo Exprés', detail:'Alerón partido y bobinas a la vista.', chassis:0, colors:[0x2a6cf0,0x7dff8a]},
+  {id:11, name:'Despecho GT', detail:'Guitarra rodante con remolque de amplificador.', chassis:1, colors:[0x8a3fd0,0xff7ab8]}
 ];
 
 function buildSignatureKart(parent,pilot,{T,ell,box,round,pipe,sign}){

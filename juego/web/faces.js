@@ -1,26 +1,26 @@
 'use strict';
 
 const RUNNERS = [
-  {name:'Rayo Guaraní', crew:'Taller', intro:'Ajusta el motor al oído y jura que el tornillo que sobró era decorativo.', skin:0xd79269, hair:0x302447, jersey:'#ed4b50', trim:'#ffe289', style:'rayo', jaw:15, eyes:0x395782},
-  {name:'Don Gambetín', crew:'Cancha', intro:'Esquiva tres conos en un metro. Después pregunta dónde estaban.', skin:0xe9a67e, hair:0x4b2a23, jersey:'#318bba', trim:'#e6f8ff', style:'beard', jaw:15, beard:0x633829},
-  {name:'Don Brincolín', crew:'Cancha', intro:'Ensayó tanto el salto de festejo que ahora lo usa para esquivar peajes.', skin:0xce8759, hair:0x28212a, jersey:'#d74565', trim:'#76eac1', style:'crest', jaw:17, face:[17,23]},
-  {name:'Copete a Fondo', crew:'Taller', intro:'Quiere recortar el tiempo de vuelta. La melena se niega a recortarse.', skin:0xe4a278, hair:0x472c23, jersey:'#383552', trim:'#e3ba53', style:'mop', jaw:16, eyes:0x68755c},
-  {name:'Fraile Rodante', crew:'Cabildo', intro:'Le da la bendición al kart con una mano y aprieta los frenos con la otra.', skin:0xdb9f82, hair:0xc5bfc2, jersey:'#e5d6b1', trim:'#b85b4c', style:'friar', jaw:18, beard:0xddd4bd, glasses:0x705451},
-  {name:'Don Saluda', crew:'Cabildo', intro:'Siempre saluda al público. Hasta cuando el público es un cono.', skin:0xd89470, hair:0x2f292a, jersey:'#3c4a6e', trim:'#96ccf3', style:'wave', jaw:15},
-  {name:'Café de Boxes', crew:'Cabildo', intro:'Pide un espresso doble. El equipo lo toma como estrategia de carrera.', skin:0xd39576, hair:0x616377, jersey:'#414b59', trim:'#b55f70', style:'coffee', jaw:18, face:[18,23]},
-  {name:'Tereré Turbo', crew:'Cabildo', intro:'La vuelta se mide en cebadas. Con hielo, baja el récord.', skin:0xe2a17e, hair:0x292639, jersey:'#253b69', trim:'#77dfbf', style:'mate', jaw:14},
-  {name:'Don Modo Avión', crew:'Cabildo', intro:'Publica la victoria durante la largada. A veces también llega.', skin:0xd59c74, hair:0x282632, jersey:'#3c4361', trim:'#72dcec', style:'aviator', jaw:14, beard:0x35252b, glasses:0x9f825d},
-  {name:'DJ Botonera', crew:'Escena', intro:'Si pisa un bache, lo convierte en base para el próximo remix.', skin:0xd4a17c, hair:0x2a2434, jersey:'#394567', trim:'#a38bfd', style:'dj', jaw:14, beard:0x573530, glasses:0x312534},
-  {name:'Banda Relámpago', crew:'Cancha', intro:'Arranca por la banda y deja las trenzas haciendo la señal de giro.', skin:0x9e5a3c, hair:0x251b26, jersey:'#eef6ee', trim:'#6fa5f8', style:'braids', jaw:15, face:[18,22]},
-  {name:'La Corista Dorada', crew:'Escena', intro:'Cada vuelta tiene estribillo. La última, confeti.', skin:0xf0bd94, hair:0xe7a357, jersey:'#b56090', trim:'#ffdc84', style:'chorus', jaw:13, eyes:0x407d9f, face:[17,23]},
-  {name:'Capitán Cohetín', crew:'Taller', intro:'Prometió llegar a órbita. El estacionamiento ya le parece un buen comienzo.', skin:0xe1a37e, hair:0x392f30, jersey:'#303a48', trim:'#f27f67', style:'rocket', jaw:17, face:[17,23]},
-  {name:'Conejo de la Costa', crew:'Escena', intro:'Trae su propio micrófono para narrar el adelantamiento.', skin:0xc98463, hair:0x39262c, jersey:'#35a79e', trim:'#fed572', style:'bucket', jaw:15, beard:0x34242c, glasses:0xffeac9},
-  {name:'Sr. Rayachaski', crew:'Cabildo', intro:'Cruza de punta a punta con el mensaje. A la meta le avisa después.', skin:0xb6714a, hair:0x231f29, jersey:'#536381', trim:'#f2a957', style:'knit', jaw:18, face:[20,21]},
-  {name:'Don Barba Plata', crew:'Cabildo', intro:'Da un discurso en cada curva. Las rectas las deja para respirar.', skin:0xe4a586, hair:0xdbd5cb, jersey:'#36588b', trim:'#cee08d', style:'silver', jaw:18, beard:0xe0d8c4, face:[20,22]},
-  {name:'Conde Escarcha', crew:'Cabildo', intro:'En el puerto le ofrecen hielo. Dice que ya trajo un abrigo.', skin:0xda9d84, hair:0x65504b, jersey:'#373b61', trim:'#adc2d5', style:'frost', jaw:14, eyes:0x55788a, face:[17,23]},
-  {name:'Bigote Manivela', crew:'Taller', intro:'Arranca a manivela y asegura que el bigote hace de alerón.', skin:0xd5986a, hair:0x382a2b, jersey:'#e39243', trim:'#d8de73', style:'wrench', jaw:19, face:[20,22]},
-  {name:'Don Jopo Pato', crew:'Cabildo', intro:'Se peina con el viento de frente y lleva un patito de copiloto.', skin:0xe0a07b, hair:0xe2a94c, jersey:'#44638a', trim:'#ffb769', style:'duck', jaw:18, eyes:0x5f91a7},
-  {name:'Caparazón Exprés', crew:'Cancha', intro:'Viaja con un caparazón de equipaje. Su récord indica que es bastante aerodinámico.', skin:0xa46748, hair:0x2f2630, jersey:'#346ebd', trim:'#8de1a0', style:'shell', jaw:18, face:[20,21]}
+  {name:'La Reina del Chisme', crew:'Paraguay', lang:'es', intro:'Transmite en vivo hasta en la largada. Si chocás, ya sos tendencia.', skin:0xe2a27f, hair:0x6b3f2a, jersey:'#e2559a', trim:'#ffd36b', style:'chorus', fem:true, jaw:13, eyes:0x5a3a2a, face:[17,23]},
+  {name:'El Patrón del Galpón', crew:'Paraguay', lang:'es', intro:'Compra la pista antes de correrla. Por las dudas, también el bache.', skin:0xd9966e, hair:0x8d8783, jersey:'#f1ede2', trim:'#3f6b4b', style:'silver', jaw:19, face:[20,22]},
+  {name:'Tereré Turbo', crew:'Paraguay', lang:'es', intro:'La vuelta se mide en cebadas. Con hielo, baja el récord.', skin:0xcf8a62, hair:0x2a2330, jersey:'#2f8f5b', trim:'#bff3d8', style:'mate', jaw:14},
+  {name:'La Diva de la Polka', crew:'Paraguay', lang:'es', intro:'Canta en cada curva. El arpa viaja atrás y también exige camarín.', skin:0xd59572, hair:0x241b24, jersey:'#d23c52', trim:'#ffe6a8', style:'chorus', fem:true, jaw:13, face:[17,23]},
+  {name:'El Profe del Ajuste', crew:'Argentina', lang:'es', intro:'Grita los números de la vuelta. Si no le cierran, recorta la pista.', skin:0xe6a985, hair:0x6a4632, jersey:'#2b2b38', trim:'#f0c64a', style:'mop', jaw:16, beard:0x6a4632},
+  {name:'El Zurdito Mágico', crew:'Argentina', lang:'es', intro:'Petiso, callado y con la zurda de oro. Esquiva conos sin mirarlos.', skin:0xe3a582, hair:0x4a3022, jersey:'#3f8fd0', trim:'#ffd76a', style:'beard', jaw:15, beard:0x5a3a28},
+  {name:'La Cumbiera Turbo', crew:'Argentina', lang:'es', intro:'Arranca con palmas y termina con todo el autódromo bailando.', skin:0xeab18e, hair:0xf0c060, jersey:'#9b3fd4', trim:'#ff9be0', style:'chorus', fem:true, jaw:13, eyes:0x407d9f, face:[17,23]},
+  {name:'El Streamer Gritón', crew:'Argentina', lang:'es', intro:'Corre con el chat abierto. Cada choque es un clip nuevo.', skin:0xe8b08c, hair:0x2c2430, jersey:'#1f2433', trim:'#57f2c4', style:'dj', jaw:14},
+  {name:'O Mágico do Drible', crew:'Brasil', lang:'pt', intro:'Hace jueguitos con la rueda de auxilio. La cresta cambia de color en cada vuelta.', skin:0xb87550, hair:0x1f1a20, jersey:'#ffcf3d', trim:'#1f9e6a', style:'crest', jaw:15, face:[18,22]},
+  {name:'A Rainha do Baile', crew:'Brasil', lang:'pt', intro:'Baila mientras maneja. El abanico de luces marca el ritmo.', skin:0x9b5a3c, hair:0x22181e, jersey:'#ff5fa2', trim:'#5ff0ff', style:'braids', fem:true, jaw:13, face:[17,23]},
+  {name:'O Narrador do Gol', crew:'Brasil', lang:'pt', intro:'Relata su propia carrera. Grita tan largo que gana tiempo de vuelta.', skin:0xd9a07c, hair:0xc9c3bd, jersey:'#2d4f8a', trim:'#ffe07a', style:'silver', jaw:17, glasses:0x3a3340, face:[19,22]},
+  {name:'O Rei do Churrasco', crew:'Brasil', lang:'pt', intro:'Lleva la parrilla en el kart. Huele a victoria desde la largada.', skin:0xd08a5e, hair:0x2a2026, jersey:'#b2352f', trim:'#f4e1c1', style:'beard', jaw:18, beard:0x2a2026, face:[20,22]},
+  {name:'El Comediante Chilango', crew:'México', lang:'es', intro:'Cuenta un chiste por curva. El sombrero le hace de alerón.', skin:0xc98a62, hair:0x231c22, jersey:'#e9e1cf', trim:'#c8402f', style:'wave', jaw:16, beard:0x231c22},
+  {name:'El Compa Tumbado', crew:'México', lang:'es', intro:'Maneja tranquilo, gorra de lado y cadena brillando al sol.', skin:0xc68560, hair:0x1d171c, jersey:'#151515', trim:'#ffcc4d', style:'rayo', jaw:14},
+  {name:'Doña Receta', crew:'México', lang:'es', intro:'Abuela de cocina en video. Con la cuchara corrige la curva y al nieto.', skin:0xcf9270, hair:0xd8d2cc, jersey:'#e0703a', trim:'#fff1c9', style:'chorus', fem:true, jaw:15, glasses:0x6b4a3a, face:[19,22]},
+  {name:'El Luchador Influencer', crew:'México', lang:'es', intro:'Nunca se saca la máscara. Ni para sacarse la selfie.', skin:0x4a37a8, hair:0x231c22, jersey:'#2b1f6e', trim:'#ffd23a', style:'knit', jaw:18, face:[20,21]},
+  {name:'El Magnate del Muro', crew:'Mundo', lang:'es', intro:'Dice que la pista es la mejor de la historia. Su pista, claro.', skin:0xe8b391, hair:0xbab4ae, jersey:'#24304f', trim:'#d8282f', style:'silver', jaw:18, face:[20,22]},
+  {name:'El Cohetero', crew:'Mundo', lang:'es', intro:'Si el kart explota, lo llama prueba exitosa.', skin:0xe9b897, hair:0x3a2f2c, jersey:'#1c1c22', trim:'#d9dde6', style:'rocket', jaw:17, face:[17,23]},
+  {name:'El Youtuber Regalón', crew:'Mundo', lang:'es', intro:'Regala billetes de juguete a cada cono que esquiva.', skin:0xedbd9c, hair:0x5a3e2c, jersey:'#2a6cf0', trim:'#7dff8a', style:'bucket', jaw:15},
+  {name:'La Popstar del Despecho', crew:'Mundo', lang:'es', intro:'Cada choque se convierte en canción. Cada canción, en récord.', skin:0xf0c4a2, hair:0x6a2a4a, jersey:'#8a3fd0', trim:'#ff7ab8', style:'chorus', fem:true, jaw:13, eyes:0x4a7d6a, face:[17,23]}
 ];
 
 const faceFrames = new Map();

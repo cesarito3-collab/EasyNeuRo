@@ -27,19 +27,17 @@ function readyArt(file) {
 const pilotsArt = RUNNERS.map((_, i) => picture('pilot'+i));
 GARAGE.forEach((_, i) => {if (i < 4) {picture('vehicle'+i); picture('scenic'+i); picture('ridge'+i); picture('barrier'+i);}});
 
-let playingVoice = null;
+// Voces: la voz del sistema lee los dichos (dichos.js).
+// line 0: se presenta · 1: punto de control (silencio) · 2: gana · 3: golpe
 function stopVoice() {
-  if (playingVoice) playingVoice.pause();
-  playingVoice = null;
+  if (typeof callarDicho === 'function') callarDicho();
 }
 function playVoice(index, line) {
-  stopVoice();
-  const audio = new Audio(assetURL('voice/'+index+'-'+line+'.mp3'));
-  audio.volume = .74;
-  playingVoice = audio;
-  return audio.play().catch(() => {
-    if (playingVoice === audio) playingVoice = null;
-  });
+  if (typeof decirDicho !== 'function') return;
+  const p = RUNNERS[index] || RUNNERS[0];
+  if (line === 0) decirDicho(index, p.name);
+  else if (line === 2) decirDicho(index, dichoDe(index, true));
+  else if (line === 3) decirDicho(index, golpeDe(index));
 }
 
 function garageCar(x,y,vehicle,pilot,clock,grounded,boost,showroom=false){

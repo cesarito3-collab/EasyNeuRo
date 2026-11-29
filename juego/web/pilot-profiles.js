@@ -164,3 +164,13 @@ const PILOT_PROFILES = [
     ears:{size:.96,protrusion:1.02},hair:{height:1.00,width:1.05},folds:.23
   }
 ];
+
+// Las pilotos llevan una sonrisa más marcada y una mandíbula más fina.
+if (typeof RUNNERS !== 'undefined') RUNNERS.forEach((runner, i) => {
+  const p = PILOT_PROFILES[i];
+  if (!runner.fem || !p) return;
+  p.mouth = {...p.mouth, smile: Math.max(p.mouth?.smile ?? 1, 1.08)};
+  p.face = {...p.face, jaw: Math.min(p.face?.jaw ?? 1, .88), doubleChin: 0, chin: Math.min(p.face?.chin ?? 1, .9)};
+  p.brow = {...p.brow, weight: Math.min(p.brow?.weight ?? 1, .8)};
+  p.folds = Math.min(p.folds ?? 0, .12);
+});
