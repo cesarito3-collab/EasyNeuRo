@@ -368,7 +368,10 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
     box(head,0,yEye+.013,Math.min(surface(0,yEye),surface(xEye,yEye)-.056),.072,.014,.017,color);
   }
 
-  ell(suit,0,-.328,.021,.34,.257,.244,jersey);
+  // Torso con forma: pecho ancho, cintura más fina y cadera.
+  ell(suit,0,-.30,.021,.335,.2,.235,jersey);
+  ell(suit,0,-.41,.021,pilot.fem?.25:.27,.13,.2,jersey);
+  ell(suit,0,-.255,-.05,pilot.fem?.2:.24,.1,.16,new T.Color(jersey).lerp(new T.Color(0xffffff),.08).getHex());
   ell(suit,0,-.178,.023,.15,.117,.148,skin);
   neckCloth(accent,0x25355b);
   // Brazos y piernas livianos: grupos con articulación (hombro, codo, cadera,
@@ -377,20 +380,49 @@ function buildPilot(parent,index,x,y,z,{T,ell,box,round,pipe}){
   const pants=new T.Color(jersey).multiplyScalar(.42).getHex();
   const limbs={arms:[],elbows:[],hips:[],knees:[]};
   function joint(p,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g;}
+  // Segmento de brazo o pierna liso (cápsula compartida), sin el efecto de bolitas apiladas.
+  function limb(p,x,y,z,r,len,color,along='y'){
+    const key='cap'+r+':'+len;
+    if(!geometries.has(key))geometries.set(key,new T.CapsuleGeometry(r,len,4,10));
+    const m=new T.Mesh(geometries.get(key),pilotMaterial(color));
+    m.position.set(x,y,z);if(along==='z')m.rotation.x=Math.PI/2;p.add(m);return m;
+  }
+  const shoe=new T.Color(accent).lerp(new T.Color(0x24263c),.25).getHex();
+  // Cinturón con hebilla dorada (y falda para las pilotas).
+  ell(suit,0,-.47,.02,.3,.045,.235,0x2a2238);
+  round(suit,0,-.47,-.215,.09,.065,.03,.012,0xffcf55,'metal');
+  if(pilot.fem)ell(suit,0,-.545,.0,.31,.1,.27,jersey);
   for(const side of [-1,1]){
     gem(suit,side*.282,-.256,-.033,.13,.14,.116,jersey,side*.20);
     const shoulder=joint(suit,side*.31,-.25,-.03);
-    ell(shoulder,0,-.10,0,.078,.125,.078,jersey);
+    limb(shoulder,0,-.10,0,.08,.1,jersey);
     const elbow=joint(shoulder,0,-.20,0);
-    ell(elbow,0,-.08,0,.068,.10,.068,jersey);
-    ell(elbow,0,-.155,0,.075,.03,.075,accent);
-    ell(elbow,0,-.215,0,.072,.072,.072,skin);
-    const hip=joint(suit,side*.15,-.50,-.02);
-    ell(hip,0,0,-.12,.088,.085,.15,pants);
-    const knee=joint(hip,0,0,-.24);
-    ell(knee,0,-.10,0,.074,.12,.074,pants);
-    ell(knee,0,-.215,-.05,.085,.06,.13,0xf4f1ea);
-    ell(knee,0,-.255,-.05,.088,.02,.134,accent);
+    limb(elbow,0,-.075,0,.07,.08,jersey);
+    ell(elbow,0,-.155,0,.079,.034,.079,accent);
+    // Mano de caricatura: palma grande, cuatro dedos y pulgar.
+    const hand=joint(elbow,0,.047,0);hand.scale.setScalar(1.2);
+    ell(hand,0,-.235,0,.092,.088,.062,skin);
+    for(let f=0;f<4;f++)ell(hand,(f-1.5)*.044*side,-.322+Math.abs(f-1.5)*.012,-.012,.024,.05,.026,skin);
+    ell(hand,-side*.088,-.215,-.03,.026,.052,.028,skin,'satin');
+    const hip=joint(suit,side*.16,-.50,-.02);
+    limb(hip,0,0,-.145,.105,.16,pants,'z');
+    const knee=joint(hip,0,0,-.29);
+    limb(knee,0,-.11,0,.09,.14,pants);
+    ell(knee,0,-.2,0,.098,.035,.098,new T.Color(pants).multiplyScalar(.7).getHex());
+    const foot=joint(knee,0,.0525,.0115);foot.scale.setScalar(1.45);
+    if(pilot.fem){
+      // Bota de plataforma con brillo.
+      ell(foot,0,-.16,-.02,.088,.08,.09,accent,'light');
+      ell(foot,0,-.245,-.07,.11,.07,.16,accent,'light');
+      ell(foot,0,-.315,-.07,.118,.045,.17,0xfff0f6);
+    }else{
+      // Zapatilla grande: suela blanca, capellada del color del piloto y puntera.
+      ell(foot,0,-.29,-.075,.112,.045,.185,0xf7f3ea);
+      ell(foot,0,-.30,-.075,.115,.02,.19,accent);
+      ell(foot,0,-.235,-.06,.1,.075,.16,shoe);
+      ell(foot,0,-.245,-.19,.085,.055,.07,0xf7f3ea);
+      ell(foot,0,-.19,-.10,.05,.018,.07,0xffffff);
+    }
     limbs.arms.push(shoulder);limbs.elbows.push(elbow);limbs.hips.push(hip);limbs.knees.push(knee);
   }
   head.userData.limbs=limbs;head.userData.dance=index%6;

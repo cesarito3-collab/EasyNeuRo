@@ -1014,6 +1014,15 @@ function buildRailScene(){
       posePilot(head,face?'dance':'ride',0,{seated:!face});
       exhibitBounds.setFromObject(display).getCenter(exhibitCenter);
       exhibitBounds.getSize(exhibitSize);
+      if(face&&!window.poseFija){
+        // Pedestal hexagonal con borde luminoso, como en las fichas de personaje.
+        const base=new T.Group(), r=Math.max(exhibitSize.x,exhibitSize.z)*.62, y=exhibitBounds.min.y;
+        const hex=new T.CylinderGeometry(r,r*1.08,.09,6);
+        const top=new T.Mesh(hex,paint(0x1d2a52,'metal'));top.position.y=y-.05;base.add(top);
+        const rim=new T.Mesh(new T.CylinderGeometry(r*1.09,r*1.09,.03,6),paint(0x56dfec,'light'));rim.position.y=y-.075;base.add(rim);
+        const low=new T.Mesh(new T.CylinderGeometry(r*1.18,r*1.26,.08,6),paint(0x141c38,'metal'));low.position.y=y-.13;base.add(low);
+        base.rotation.y=Math.PI/6;display.add(base);
+      }
       galleryKey=key;
     }
     if(animated)posePilot(galleryHead,'dance',time,{seated:!face});
