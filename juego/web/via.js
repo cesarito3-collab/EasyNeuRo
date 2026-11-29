@@ -124,6 +124,8 @@ function begin(config){
   $('pause').textContent='II';
   $('hud-stage').textContent=parada?'Etapa '+parada.etapa+' · '+parada.ciudad.n+(parada.vuelta>1?' · Vuelta '+parada.vuelta:''):
     (daily?'Sprint · ':'')+(useRail?DISTRICTS:LEVELS)[stage].name+' · '+handling.name;
+  if(useRail)resetRivales(game);
+  activateRaceAudio();
   updateHUD();
   if(!muted)playVoice(pilot,0);
 }
@@ -134,7 +136,7 @@ function updateHUD(){
     $('fire').title=PILOT_SHOTS[game.pilot][0];
     $('fire').disabled=game.shotCooldown>0;
   }
-  $('meters').textContent='♥ '.repeat(Math.max(0,game.hearts))+'  ·  '+game.count+(game.count===1?' ficha':' fichas');
+  $('meters').textContent=(game.rivals?game.place+'.º de '+(game.rivals.length+1)+'  ·  ':'')+'♥ '.repeat(Math.max(0,game.hearts))+'  ·  '+game.count+(game.count===1?' ficha':' fichas');
   $('dash').textContent=game.cool>0?'»  Recargando':'»  '+game.handling.ability;
   $('dash').classList.toggle('charging',game.cool>0);
   $('progress').value=game.x/game.finish;
@@ -576,7 +578,8 @@ function finish(win){
   $('player-name-row').hidden=!win;$('player-name').value=nombreJugador();
   $('revive').hidden=win||g.daily||g.target>0||!Anuncios.disponible||g.revivals>=Anuncios.revivirPorCarrera;
   $('result-title').textContent=win?'Vía libre':'Corte de ruta';
-  $('result-info').textContent=win?medal+' · '+g.count+' fichas · '+seconds(time)
+  if(g.rivals)g.place=racePlace(g);
+  $('result-info').textContent=win?(g.rivals?g.place+'.º puesto · ':'')+medal+' · '+g.count+' fichas · '+seconds(time)
     +(g.target?' · '+(time<g.target?'Ganaste el duelo':time===g.target?'Empate':'Rival: '+seconds(g.target)):'')
     :Math.min(99,Math.floor(g.x/g.finish*100))+' % del tramo · '+g.count+' fichas';
   $('result-best').textContent=win&&(!best||time<best.time)?'Récord local':best?'Récord local · '+seconds(best.time):'';
@@ -707,7 +710,7 @@ $('audio').onclick=()=>{
   }
   muted=!muted;if(muted)stopVoice();$('audio').setAttribute('aria-pressed',String(!muted));
   $('audio').textContent=muted?'♪':'♫';
-  if(!muted && sound){sound.resume().catch(()=>{});beep(370,620);}
+  if(!muted && sound){sound.resume().catch(()=>{});beep(370,620);activateRaceAudio();}
 };
 $('voice-preview').onclick=()=>playVoice(runner,3);
 $('share').onclick=async()=>{
@@ -858,6 +861,7 @@ function animate(ts){
     accumulator+=elapsed;
     while(accumulator>=STEP && mode==='play'){if(game.rail)simulateRail(STEP);else simulate(STEP);accumulator-=STEP;}
   }else accumulator=0;
+  driveMotor(game,mode==='play');
   draw();requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);

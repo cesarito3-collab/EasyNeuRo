@@ -48,7 +48,9 @@ function simulateRail(dt){
   g.headline-=dt;g.flash-=dt;g.cool-=dt;g.burst-=dt;g.slide-=dt;
   g.festivalBoost=Math.max(0,(g.festivalBoost||0)-dt);
   if(input.lane){
+    const before=g.lane;
     g.lane=clamp(g.lane+input.lane,-1,1);
+    if(g.lane!==before&&g.y>=GROUND)roadEffect('skid');
     input.lane=0;
   }
   g.side+=(g.lane-g.side)*Math.min(1,dt*13);
@@ -64,7 +66,7 @@ function simulateRail(dt){
   if(input.dash && g.cool<=0){
     g.cool=car.cooldown;g.burst=car.burst;
     if(!ground)g.vy=Math.min(g.vy,car.lift?-car.lift:20);
-    beep(340,110,.19,'triangle');
+    roadEffect('turbo');
   }
   input.dash=false;
   g.shotCooldown=Math.max(0,g.shotCooldown-dt);
@@ -84,7 +86,10 @@ function simulateRail(dt){
   }
   g.shots=g.shots.filter(shot=>shot.life>0);
   const oldX=g.x;
-  g.x+=(g.diff.speed+car.speed+(g.extraSpeed||0)+(g.burst>0?car.push:0)+(g.festivalBoost>0?84:0))*dt;
+  g.roadSpeed=g.diff.speed+car.speed+(g.extraSpeed||0)+(g.burst>0?car.push:0)+(g.festivalBoost>0?84:0);
+  g.drag=g.slide>0?1:0;
+  g.x+=g.roadSpeed*dt;
+  updateRivales(g,dt);
   const gravity=((g.burst>0&&!ground)?390:input.held&&g.vy<0?1120:1970)*(car.gravity||1);
   g.vy+=gravity*dt;g.y=Math.min(GROUND,g.y+g.vy*dt);
   if(g.y===GROUND&&g.vy>0)g.vy=0;
@@ -109,12 +114,12 @@ function simulateRail(dt){
     if(jumped||slid){g.count+=3;beep(540,855,.11);continue;}
     if(g.burst>0&&p.kind!==2){
       p.spent=true;g.count+=2;
-      railScene?.spark(0,p.lane,g.x,0xff9563,13);beep(170,430,.18,'triangle');
+      railScene?.spark(0,p.lane,g.x,0xff9563,13);roadEffect('rattle');
       continue;
     }
     if(g.flash>0)continue;
     g.hearts--;g.flash=1.25;g.burst=0;g.slide=0;
-    railScene?.spark(0,p.lane,g.x,0xff6b79,18);beep(150,50,.22,'triangle');
+    railScene?.spark(0,p.lane,g.x,0xff6b79,18);roadEffect('crash');heavyImpact('pit-hit');
     if(g.hearts<=0){finish(false);return;}
     g.news=golpeDe(g.pilot);g.headline=2.2;
     if(!muted)playVoice(g.pilot,3);
@@ -132,7 +137,7 @@ function simulateRail(dt){
     g.news='¡Sello exprés! Impulso sin trámite.';
     g.headline=2;
     railScene?.spark(0,pad.lane,g.x,0x56ffe1,14);
-    beep(310,820,.18,'triangle');
+    roadEffect('turbo');
   }
   if(g.x>=g.finish)finish(true);
   else if(Math.floor(g.clock*24)!==Math.floor((g.clock-dt)*24))updateHUD();
@@ -764,6 +769,7 @@ function buildRailScene(){
     }
   }
   let model=null, modelKey='', trafficDist=-1, lastFrame=0, targetX=0;
+  let rivalModels=[], rivalModelKey='';
   let camWidth=0, camHeight=0, previousGame=null;
   function resizeViewport(){
     const rect=el.getBoundingClientRect();
@@ -791,6 +797,13 @@ function buildRailScene(){
     if(match!==modelKey){
       if(model){scene.remove(model.g,model.shadow);}
       model=car(id,pilot);scene.add(model.g);modelKey=match;
+    }
+    const rivals=menu?null:gameState.rivals;
+    const rivalKey=rivals?rivals.map(r=>r.ride+':'+r.pilot).join(','):'';
+    if(rivalKey!==rivalModelKey){
+      for(const m of rivalModels)scene.remove(m.g,m.shadow);
+      rivalModels=rivals?rivals.map(r=>{const m=car(r.ride,r.pilot);scene.add(m.g);return m;}):[];
+      rivalModelKey=rivalKey;
     }
     const dt=Math.max(0,Math.min(.045,time-lastFrame));
     lastFrame=time;
@@ -820,6 +833,19 @@ function buildRailScene(){
     else if(gameState.x>=gameState.finish)posePilot(model.head,'dance',time);
     else if(gameState.flash>.6)posePilot(model.head,'hit',time);
     else posePilot(model.head,'ride',time,{steer:clamp((gameState.side-gameState.lane)*1.6,-1,1)});
+    for(const [i,m] of rivalModels.entries()){
+      const r=rivals[i], z=cruise-r.x*WORLD_SCALE;
+      const seen=z>-122&&z<12;
+      m.g.visible=m.shadow.visible=seen;
+      if(!seen)continue;
+      const sway=r.lane-r.side;
+      m.g.position.set(r.side*TRACK_LANE,.048+(m.hover?.15+Math.sin(time*8+i)*.085:0),z);
+      m.g.rotation.set(0,clamp(sway*.48,-.37,.37),0);
+      m.shadow.position.set(r.side*TRACK_LANE,m.shadow.position.y,z);
+      for(const w of m.wheels)w.rotation.x=(r.x*WORLD_SCALE)*2.48;
+      m.thrust.visible=m.hover;
+      posePilot(m.head,r.finish?'dance':'ride',time+i,{steer:clamp(sway*1.6,-1,1)});
+    }
     targetX+=(px-targetX)*Math.min(dt*6.5,1);
     const narrow=camera.aspect<.83;
     if(menu){
